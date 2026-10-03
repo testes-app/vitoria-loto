@@ -4,7 +4,7 @@ from pathlib import Path
 # Caminhos base
 import os as _os
 BASE_DIR = Path(__file__).resolve().parent.parent
-VAULT_DIR = Path(_os.environ.get("VITORIA_VAULT", str(BASE_DIR.parent / "VITORIA_LOTO")))
+VAULT_DIR = Path(_os.environ.get("VITORIA_VAULT", str(BASE_DIR / "obsidian")))
 DATA_DIR = BASE_DIR / "data"
 MODELS_DIR = BASE_DIR / "models"
 ANALYSIS_DIR = BASE_DIR / "analises"

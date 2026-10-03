@@ -25,29 +25,9 @@ from datetime import datetime
 #  CAMINHOS — detecta automaticamente pelo Desktop
 # ══════════════════════════════════════════════════════════
 
-def encontrar_pasta(nome: str) -> Path:
-    desktop = Path.home() / "Desktop"
-    pasta   = desktop / nome
-    if pasta.exists():
-        return pasta
-    # Fallback para o caso de o nome ser diferente (case sensitivity ou traço vs espaço)
-    for p in desktop.iterdir():
-        if p.is_dir() and p.name.lower().replace('-', ' ').replace('_', ' ') == nome.lower().replace('-', ' ').replace('_', ' '):
-            return p
-            
-    raise FileNotFoundError(f"Pasta '{nome}' não encontrada no Desktop: {desktop}")
-
-try:
-    DB_PATH   = encontrar_pasta("vitoria-loto") / "data" / "lotofacil.db"
-    NOTA_PATH = encontrar_pasta("VITORIA_LOTO") / "vitoria" / "wiki" / "analises" / "Auditor-Supremo.md"
-except FileNotFoundError as e:
-    print(f"ERRO de configuração: {e}")
-    # Se falhar, tenta usar caminhos relativos ao script como último recurso
-    SCRIPT_DIR = Path(__file__).resolve().parent
-    ROOT_DIR   = SCRIPT_DIR.parent
-    DESKTOP    = ROOT_DIR.parent
-    DB_PATH    = ROOT_DIR / "data" / "lotofacil.db"
-    NOTA_PATH  = DESKTOP / "VITORIA_LOTO" / "vitoria" / "wiki" / "analises" / "Auditor-Supremo.md"
+ROOT_DIR  = Path(__file__).resolve().parent.parent
+DB_PATH   = ROOT_DIR / "data" / "lotofacil.db"
+NOTA_PATH = ROOT_DIR / "obsidian" / "vitoria" / "wiki" / "analises" / "Auditor-Supremo.md"
 
 PARES = {2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24}
 
@@ -146,8 +126,8 @@ def gerar_bloco(resultado: dict, concurso_ref: int) -> str:
 
 def anexar_na_nota(bloco: str):
     if not NOTA_PATH.exists():
-        print(f"ERRO: Nota não encontrada em: {NOTA_PATH}")
-        sys.exit(1)
+        print("Nota do Obsidian nao encontrada; auditoria nao gravada.")
+        return
     conteudo = NOTA_PATH.read_text(encoding="utf-8")
     marcador = "## Registro de Auditoria"
     if marcador not in conteudo:

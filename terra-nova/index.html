@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VITORIA LOTO ◈ NEXUS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #05070a;
+            --panel-bg: rgba(15, 20, 28, 0.7);
+            --accent-primary: #00f2ff;
+            --accent-secondary: #ff007a;
+            --accent-gold: #ffcc00;
+            --text-main: #e0e6ed;
+            --text-dim: #94a3b8;
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --glow-primary: rgba(0, 242, 255, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scrollbar-width: thin;
+            scrollbar-color: var(--accent-primary) transparent;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(circle at 0% 0%, rgba(0, 242, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(255, 0, 122, 0.05) 0%, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Outfit', sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        /* --- SIDEBAR --- */
+        #sidebar {
+            width: 280px;
+            background: rgba(10, 12, 16, 0.95);
+            border-right: 1px solid var(--glass-border);
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .brand {
+            padding: 40px 30px;
+            text-align: center;
+        }
+
+        .brand h1 {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 4px;
+            background: linear-gradient(to right, #fff, var(--accent-primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 5px;
+        }
+
+        .brand .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-primary);
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            box-shadow: 0 0 10px var(--accent-primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .nav-links {
+            list-style: none;
+            padding: 20px 15px;
+            flex-grow: 1;
+        }
+
+        .nav-item {
+            padding: 16px 20px;
+            margin-bottom: 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            color: var(--text-dim);
+            font-weight: 500;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 1px solid transparent;
+        }
+
+        .nav-item i { font-size: 18px; }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+            transform: translateX(5px);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(90deg, rgba(0, 242, 255, 0.1), transparent);
+            color: var(--accent-primary);
+            border-left: 2px solid var(--accent-primary);
+            border-top: 1px solid var(--glass-border);
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .sidebar-footer {
+            padding: 30px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 10px;
+            color: #444;
+            letter-spacing: 1px;
+        }
+
+        /* --- MAIN CONTENT --- */
+        #main {
+            flex-grow: 1;
+            padding: 40px;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .view-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .view-title h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .view-title p {
+            color: var(--text-dim);
+            margin-top: 5px;
+        }
+
+        .stats-summary {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-badge {
+            background: var(--panel-bg);
+            border: 1px solid var(--glass-border);
+            padding: 10px 20px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* --- CARDS & GRID --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+            animation: fadeInUp 1s ease;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 30px rgba(0, 242, 255, 0.1);
+            transform: translateY(-5px);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, var(--accent-primary), transparent);
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--accent-gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .ball-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .ball {
+            width: 35px;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--accent-primary);
+            transition: all 0.3s ease;
+        }
+
+        .ball:hover {
+            background: var(--accent-primary);
+            color: var(--bg-deep);
+            box-shadow: 0 0 15px var(--accent-primary);
+        }
+
+        .card-footer {
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid var(--glass-border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--text-dim);
+            line-height: 1.5;
+        }
+
+        /* --- FREQUENCY HEATMAP --- */
+        .heatmap {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .heat-cell {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: transform 0.2s;
+        }
+
+        .heat-cell:hover {
+            transform: scale(1.1);
+            z-index: 10;
+        }
+
+        .heat-cell .num { font-size: 18px; font-weight: 700; }
+        .heat-cell .val { font-size: 10px; opacity: 0.6; font-family: 'JetBrains Mono'; }
+
+        /* --- PROGRESS SECTION --- */
+        .progress-container {
+            margin-top: 15px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--glass-border);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+            border-radius: 6px;
+            transition: width 1s cubic-bezier(0.1, 0.7, 1.0, 0.1);
+        }
+
+        /* --- VIEWS --- */
+        .view { display: none; }
+        .view.active { display: block; }
+
+    </style>
+</head>
+<body>
+
+    <aside id="sidebar">
+        <div class="brand">
+            <h1>NEXUS</h1>
+            <p style="font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 2px;">
+                <span class="status-dot"></span> Vitoria Loto
+            </p>
+        </div>
+
+        <ul class="nav-links">
+            <li class="nav-item active" onclick="switchView('dashboard')">
+                <i>📊</i> Dashboard Central
+            </li>
+            <li class="nav-item" onclick="switchView('kings')">
+                <i>👑</i> Elite dos Reis
+            </li>
+            <li class="nav-item" onclick="switchView('ciclos')">
+                <i>🔄</i> Radar de Ciclos
+            </li>
+            <li class="nav-item" onclick="switchView('analise')">
+                <i>🧬</i> DNA Estatístico
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            SYSTEM ENGINE: AGIGRAVITY<br>
+            CORE: PRECISION V2.5<br>
+            BUILD: 2026-05-04 22:40
+        </div>
+    </aside>
+
+    <main id="main">
+        <!-- View: Dashboard -->
+        <div id="view-dashboard" class="view active">
+            <div class="view-header">
+                <div class="view-title">
+                    <h2>DASHBOARD CENTRAL</h2>
+                    <p>Visão geral da inteligência estatística aplicada.</p>
+                </div>
+                <div class="stats-summary">
+                    <div class="stat-badge">
+                        <span style="color: var(--accent-gold)">⭐</span>
+                        <span id="badge-concurso">CONCURSO 0000</span>
+                    </div>
+                    <div class="stat-badge">
+                        <span style="color: var(--accent-primary)">⚡</span>
+                        ONLINE
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid">
+                <!-- Ciclo Card -->
+                <div class="card" style="grid-column: span 1.5;">
+                    <div class="card-title">
+                        <span>ESTADO DO CICLO</span>
+                        <span id="cycle-status-label" style="color: var(--accent-primary)">---</span>
+                    </div>
+                    <div style="font-size: 48px; font-weight: 700; margin-bottom: 10px;">
+                        <span id="cycle-length">0</span> <span style="font-size: 18px; color: var(--text-dim);">SORTEIOS</span>
+                    </div>
+                    <div class="progress-container">
+                        <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px;">
+                            <span>MATURIDADE DO CICLO</span>
+                            <span id="cycle-pct">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="cycle-bar" class="progress-fill" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="card-footer" id="cycle-footer">
+                        PENDENTES: ---
+                    </div>
+                </div>
+
+                <!-- Last Draw Card -->
+                <div class="card">
+                    <div class="card-title">ÚLTIMO RESULTADO</div>
+                    <div class="ball-container" id="last-draw-balls">
+                        <!-- Balls injected here -->
+                    </div>
+                    <div class="card-footer">
+                        Sorteado em: <span id="last-draw-date">--/--/--</span>
+                    </div>
+                </div>
+
+                <!-- Frequency Mini -->
+                <div class="card">
+                    <div class="card-title">TOP FREQUÊNCIA</div>
+                    <div class="ball-container" id="top-freq-balls">
+                        <!-- Top 5 balls -->
+                    </div>
+                    <div class="card-footer">
+                        Dezenas mais sorteadas historicamente.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Kings -->
+        <div id="view-kings" class="view">
+            <div class="view-header">
+                <div class="view-title">
+                    <h2>ELITE DOS REIS</h2>
+                    <p>Conjuntos otimizados de 19 dezenas com performance histórica.</p>
+                </div>
+            </div>
+            <div class="grid" id="kings-grid">
+                <!-- King cards injected here -->
+            </div>
+        </div>
+
+        <!-- View: Ciclos -->
+        <div id="view-ciclos" class="view">
+            <div class="view-header">
+                <div class="view-title">
+                    <h2>RADAR DE CICLOS</h2>
+                    <p>Monitoramento absoluto de dezenas pendentes.</p>
+                </div>
+            </div>
+            <div class="grid" id="full-cycle-grid">
+                <!-- Detailed cycle info -->
+            </div>
+        </div>
+
+        <!-- View: Analise -->
+        <div id="view-analise" class="view">
+            <div class="view-header">
+                <div class="view-title">
+                    <h2>DNA ESTATÍSTICO</h2>
+                    <p>Mapa de calor de frequência absoluta.</p>
+                </div>
+            </div>
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <div class="heatmap" id="main-heatmap">
+                    <!-- Heatmap cells injected here -->
+                </div>
+                <div class="card-footer" style="text-align: center;">
+                    Frequência Total: Base de dados auditada AGIGRAVITY.
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        // --- DATA INJECTION POINTS (Do not move or rename) ---
+        const REIS_19 = {"15": {"titulo": "REI DOS 15 (19DZ)", "dezenas": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 17, 20, 22, 23, 25], "stats": "15pt: 16x | 14pt: 61x | 13pt: 477x | 12pt: 1140x | 11pt: 1260x"}, "14": {"titulo": "REI DOS 14 (19DZ)", "dezenas": [1, 3, 4, 6, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 22, 24, 25], "stats": "15pt: 2x | 14pt: 123x | 13pt: 497x | 12pt: 1140x | 11pt: 1223x"}, "13": {"titulo": "REI DOS 13 (19DZ)", "dezenas": [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 17, 18, 20, 22, 24, 25], "stats": "15pt: 2x | 14pt: 83x | 13pt: 556x | 12pt: 1113x | 11pt: 1250x"}, "12": {"titulo": "REI DOS 12 (19DZ)", "dezenas": [2, 3, 4, 5, 7, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20, 21, 24, 25], "stats": "15pt: 7x | 14pt: 88x | 13pt: 453x | 12pt: 1265x | 11pt: 1187x"}, "11": {"titulo": "REI DOS 11 (19DZ)", "dezenas": [2, 3, 5, 6, 8, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24], "stats": "15pt: 4x | 14pt: 69x | 13pt: 389x | 12pt: 1042x | 11pt: 1421x"}};
+        const FREQ = {"1": 2226, "2": 2202, "3": 2212, "4": 2226, "5": 2203, "6": 2163, "7": 2174, "8": 2130, "9": 2190, "10": 2291, "11": 2262, "12": 2211, "13": 2238, "14": 2220, "15": 2196, "16": 2104, "17": 2160, "18": 2187, "19": 2193, "20": 2300, "21": 2184, "22": 2200, "23": 2155, "24": 2231, "25": 2282};
+        const CYCLE_DATA = {"last_concurso": 3676, "last_numbers": [4, 5, 6, 8, 10, 13, 15, 16, 18, 19, 21, 22, 23, 24, 25], "status": "FINALIZADO", "length": 5, "missing": []};
+
+        // --- NAVIGATION ---
+        function switchView(viewId) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(v => v.classList.remove('active'));
+            
+            document.getElementById('view-' + viewId).classList.add('active');
+            event.currentTarget.classList.add('active');
+
+            if (viewId === 'kings') renderKings();
+            if (viewId === 'analise') renderHeatmap();
+            if (viewId === 'dashboard') updateDashboard();
+        }
+
+        // --- RENDERERS ---
+        function updateDashboard() {
+            if (!CYCLE_DATA.last_concurso) return;
+
+            document.getElementById('badge-concurso').textContent = 'CONCURSO ' + CYCLE_DATA.last_concurso;
+            document.getElementById('cycle-status-label').textContent = CYCLE_DATA.status;
+            document.getElementById('cycle-length').textContent = CYCLE_DATA.length;
+            
+            // Cycle Progress (Rough estimate based on 25 numbers)
+            const missing = CYCLE_DATA.missing || [];
+            const pct = Math.round(((25 - missing.length) / 25) * 100);
+            document.getElementById('cycle-pct').textContent = pct + '%';
+            document.getElementById('cycle-bar').style.width = pct + '%';
+            document.getElementById('cycle-footer').textContent = 'PENDENTES: ' + (missing.length > 0 ? missing.join(', ') : 'NENHUMA');
+
+            // Last Draw
+            const drawContainer = document.getElementById('last-draw-balls');
+            drawContainer.innerHTML = '';
+            (CYCLE_DATA.last_numbers || []).forEach(n => {
+                const b = document.createElement('div');
+                b.className = 'ball';
+                b.textContent = n.toString().padStart(2, '0');
+                drawContainer.appendChild(b);
+            });
+
+            // Top Freq
+            const sortedFreq = Object.entries(FREQ).sort((a,b) => b[1] - a[1]).slice(0, 5);
+            const freqContainer = document.getElementById('top-freq-balls');
+            freqContainer.innerHTML = '';
+            sortedFreq.forEach(([n, v]) => {
+                const b = document.createElement('div');
+                b.className = 'ball';
+                b.style.color = 'var(--accent-gold)';
+                b.style.borderColor = 'var(--accent-gold)';
+                b.textContent = n.padStart(2, '0');
+                freqContainer.appendChild(b);
+            });
+        }
+
+        function renderKings() {
+            const grid = document.getElementById('kings-grid');
+            grid.innerHTML = '';
+            Object.entries(REIS_19).sort((a,b) => b[0] - a[0]).forEach(([key, rei]) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-title">
+                        <span>👑 ${rei.titulo}</span>
+                    </div>
+                    <div class="ball-container">
+                        ${rei.dezenas.map(n => `<div class="ball" style="width:30px; height:30px; font-size:12px;">${n.toString().padStart(2,'0')}</div>`).join('')}
+                    </div>
+                    <div class="card-footer" style="background: rgba(0,0,0,0.2); padding: 15px; border-radius: 12px; margin-top: 20px;">
+                        ${rei.stats.replace(/\|/g, '<br>')}
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderHeatmap() {
+            const grid = document.getElementById('main-heatmap');
+            grid.innerHTML = '';
+            
+            const entries = Object.entries(FREQ);
+            if (entries.length === 0) return;
+
+            const min = Math.min(...entries.map(e => e[1]));
+            const max = Math.max(...entries.map(e => e[1]));
+
+            Object.entries(FREQ).sort((a,b) => a[0] - b[0]).forEach(([n, v]) => {
+                const cell = document.createElement('div');
+                cell.className = 'heat-cell';
+                const opacity = (v - min) / (max - min);
+                cell.style.backgroundColor = `rgba(0, 242, 255, ${0.05 + opacity * 0.4})`;
+                cell.style.borderColor = `rgba(0, 242, 255, ${0.1 + opacity * 0.3})`;
+                
+                cell.innerHTML = `
+                    <span class="num">${n.padStart(2,'0')}</span>
+                    <span class="val">${v}</span>
+                `;
+                grid.appendChild(cell);
+            });
+        }
+
+        // Initialize
+        setTimeout(() => {
+            updateDashboard();
+        }, 100);
+
+    </script>
+</body>
+</html>

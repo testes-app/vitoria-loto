@@ -7,7 +7,7 @@ from pathlib import Path
 BASE_DIR = Path(str(__import__("pathlib").Path(__file__).resolve().parents[0]))
 DB_PATH = BASE_DIR / "data" / "lotofacil.db"
 HOF_PATH = BASE_DIR / "data" / "hall_of_fame_19.json"
-DASHBOARD_PATH = Path(r"C:\Users\nome_do_usuario\Desktop\Terra Nova Simulador\index.html")
+DASHBOARD_PATH = Path(__file__).resolve().parent / "terra-nova" / "index.html"
 
 def get_db_stats():
     """Extrai frequência e dados de ciclo do banco de dados."""

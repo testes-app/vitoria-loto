@@ -23,7 +23,7 @@ from datetime import datetime
 # ── Caminhos ──────────────────────────────────────────────────────────────────
 _BASE        = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH      = os.path.join(_BASE, "data", "lotofacil.db")
-VAULT_PATH   = __import__("os").environ.get("VITORIA_VAULT", str(__import__("pathlib").Path(__file__).resolve().parents[1].parent / "VITORIA_LOTO"))
+VAULT_PATH   = __import__("os").environ.get("VITORIA_VAULT", str(__import__("pathlib").Path(__file__).resolve().parents[1] / "obsidian"))
 OBSIDIAN_MD  = os.path.join(VAULT_PATH, "vitoria", "wiki", "analises", "Auditor-Supremo.md")
 
 # ── Palavras por extenso → número (STT às vezes transcreve assim) ─────────────

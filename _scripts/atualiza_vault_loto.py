@@ -30,7 +30,7 @@ if sys.platform == "win32":
 # Consideramos que o script está em VITORIA_LOTO/_scripts/
 # Então o Vault é o diretório pai do diretório onde o script está.
 BASE_DIR     = Path(__file__).resolve().parent.parent
-VAULT        = BASE_DIR
+VAULT        = BASE_DIR / "obsidian"
 DB_PATH      = BASE_DIR / "data" / "lotofacil.db"
 NOTA_SAIDA   = VAULT / "04. Auditorias" / "Auditor-Supremo-Auto.md"
 
