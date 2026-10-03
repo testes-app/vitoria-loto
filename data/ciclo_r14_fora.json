@@ -1,0 +1,96 @@
+{
+    "target_dezenas": [
+        5,
+        7,
+        8,
+        14,
+        16
+    ],
+    "total_ciclos_completos": 1196,
+    "estatisticas": {
+        "media_duracao": 3.07,
+        "max_duracao": 11,
+        "min_duracao": 1
+    },
+    "ultimo_ciclo_completo": {
+        "ciclo": 1196,
+        "inicio": 3672,
+        "fim": 3673,
+        "duracao": 2
+    },
+    "ciclo_atual": {
+        "inicio": 3674,
+        "concursos_correndo": 2,
+        "faltam": [
+            14,
+            16
+        ],
+        "ja_sairam": [
+            5,
+            7,
+            8
+        ]
+    },
+    "historico_recente_ciclos": [
+        {
+            "ciclo": 1187,
+            "inicio": 3647,
+            "fim": 3648,
+            "duracao": 2
+        },
+        {
+            "ciclo": 1188,
+            "inicio": 3649,
+            "fim": 3650,
+            "duracao": 2
+        },
+        {
+            "ciclo": 1189,
+            "inicio": 3651,
+            "fim": 3652,
+            "duracao": 2
+        },
+        {
+            "ciclo": 1190,
+            "inicio": 3653,
+            "fim": 3655,
+            "duracao": 3
+        },
+        {
+            "ciclo": 1191,
+            "inicio": 3656,
+            "fim": 3658,
+            "duracao": 3
+        },
+        {
+            "ciclo": 1192,
+            "inicio": 3659,
+            "fim": 3659,
+            "duracao": 1
+        },
+        {
+            "ciclo": 1193,
+            "inicio": 3660,
+            "fim": 3664,
+            "duracao": 5
+        },
+        {
+            "ciclo": 1194,
+            "inicio": 3665,
+            "fim": 3668,
+            "duracao": 4
+        },
+        {
+            "ciclo": 1195,
+            "inicio": 3669,
+            "fim": 3671,
+            "duracao": 3
+        },
+        {
+            "ciclo": 1196,
+            "inicio": 3672,
+            "fim": 3673,
+            "duracao": 2
+        }
+    ]
+}

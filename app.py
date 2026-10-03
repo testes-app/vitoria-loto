@@ -45,6 +45,28 @@ def api_jogos():
         logger.error(f"Erro ao ler jogos: {e}")
         return jsonify([]), 500
 
+@app.route("/api/jogos_memoria")
+def api_jogos_memoria():
+    try:
+        from src.analysis.memoria import historico_completo
+        df = historico_completo()
+        # Pegar os últimos 20 jogos registrados
+        jogos = []
+        for _, row in df.head(20).iterrows():
+            jogos.append({
+                "id": int(row["id"]),
+                "data": row["data"],
+                "concurso": int(row["concurso"]) if row["concurso"] else 0,
+                "dezenas": [int(n) for n in str(row["dezenas"]).split("-")],
+                "label": str(row["label"]) if row["label"] else "",
+                "acertos": int(row["acertos"]),
+                "conferido": int(row["conferido"])
+            })
+        return jsonify(jogos)
+    except Exception as e:
+        logger.error(f"Erro ao ler jogos da memoria: {e}")
+        return jsonify([]), 500
+
 @app.route("/api/sorteios")
 def api_sorteios():
     try:
@@ -163,6 +185,18 @@ def api_hall_of_fame():
         return jsonify(result)
     except Exception as e:
         logger.error(f"Erro ao ler Hall of Fame: {e}")
+        return jsonify({"error": str(e)}), 500
+
+@app.route("/api/ciclo_r14")
+def api_ciclo_r14():
+    try:
+        from src.data.database import carregar_sorteios
+        from src.analysis.stats import calcular_ciclo_r14_fora
+        df = carregar_sorteios()
+        data = calcular_ciclo_r14_fora(df)
+        return jsonify(data)
+    except Exception as e:
+        logger.error(f"Erro ao calcular Ciclo R14: {e}")
         return jsonify({"error": str(e)}), 500
 
 # ── OPERAÇÕES DE MESA (ORCHESTRATION) ──────────────────────────────────

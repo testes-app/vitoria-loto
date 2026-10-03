@@ -40,7 +40,7 @@
 
         main { max-width: 1400px; margin: 0 auto; padding: 30px; display: grid; grid-template-columns: repeat(12, 1fr); gap: 24px; }
         .full-width { grid-column: span 12; }
-        .two-cols { grid-column: span 12; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .two-cols { grid-column: span 12; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
 
         .card {
             background: var(--panel); backdrop-filter: blur(12px); border: 1px solid var(--panel-border);
@@ -211,6 +211,13 @@
                 <div class="card-title">🔥 Neural Frequency Map</div>
                 <canvas id="freqChart" style="max-height: 350px;"></canvas>
             </div>
+            <div class="card" id="ciclo-r14-card">
+                <div class="card-title">🔄 Ciclo das 5 de Fora (R14)</div>
+                <div id="ciclo-status" style="margin-bottom: 20px;"></div>
+                <div style="font-size: 0.7rem; color: var(--text-muted);">
+                    As dezenas de fora <span style="color: var(--accent)">(05, 07, 08, 14, 16)</span> bloqueiam os 15 pts do R14.
+                </div>
+            </div>
         </div>
     </main>
 
@@ -290,9 +297,10 @@
         }
 
         async function refreshAll() {
-            const [status, ultimo, saldo, frequencia, jogos, hof, elite, mapaPontos] = await Promise.all([
+            const [status, ultimo, saldo, frequencia, jogosIA, jogosMemoria, hof, elite, mapaPontos, ciclo] = await Promise.all([
                 api('status'), api('ultimo_sorteio'), api('saldo'), 
-                api('frequencia'), api('jogos'), api('hall_of_fame'), api('elite_master'), api('mapa_calor_pontos')
+                api('frequencia'), api('jogos'), api('jogos_memoria'), api('hall_of_fame'), api('elite_master'), api('mapa_calor_pontos'),
+                api('ciclo_r14')
             ]);
 
             cacheData = { elite, hof };
@@ -353,14 +361,63 @@
             renderElitePanel();
             renderChart(frequencia);
 
+            // Render Jogos em Memória (Últimos Registrados)
             const gamesDiv = document.getElementById('games-list');
             gamesDiv.innerHTML = '';
-            jogos.slice(0, 5).forEach((j, i) => {
+            (jogosMemoria || []).slice(0, 10).forEach((j, i) => {
                 const div = document.createElement('div');
                 div.style.marginBottom = '10px';
-                div.innerHTML = `<div class="ball-list"><div style="width:25px; color:var(--accent); font-weight:800;">${i+1}</div>${j.map(n => `<div class="ball active">${String(n).padStart(2,'0')}</div>`).join('')}</div>`;
+                div.style.padding = '8px';
+                div.style.borderRadius = '8px';
+                div.style.background = 'rgba(255,255,255,0.02)';
+                
+                const isVerde = j.label === 'VERDE';
+                const borderColor = isVerde ? 'var(--success)' : 'transparent';
+                const labelHtml = isVerde ? `<span style="font-size:0.6rem; background:var(--success); color:#000; padding:2px 6px; border-radius:4px; margin-left:10px; font-weight:800;">ESTRATÉGIA CICLO</span>` : '';
+                
+                div.style.borderLeft = `4px solid ${borderColor}`;
+
+                div.innerHTML = `
+                    <div style="display:flex; align-items:center; margin-bottom:5px;">
+                        <div style="font-size:0.7rem; color:var(--text-muted);">#${j.id} | Conc ${j.concurso}</div>
+                        ${labelHtml}
+                    </div>
+                    <div class="ball-list">
+                        ${j.dezenas.map(n => `<div class="ball ${isVerde ? 'active' : ''}" style="${isVerde ? 'background:var(--success); color:#000;' : ''}">${String(n).padStart(2,'0')}</div>`).join('')}
+                    </div>
+                `;
                 gamesDiv.appendChild(div);
             });
+
+            // Render Ciclo R14
+            const cicloDiv = document.getElementById('ciclo-status');
+            if(cicloDiv && ciclo) {
+                const faltamStr = (ciclo.faltam || []).map(n => `<span style="display:inline-block; width:30px; height:30px; border-radius:50%; border:2px solid var(--danger); color:var(--danger); text-align:center; line-height:26px; font-weight:800; margin:4px; font-family:'JetBrains Mono'">${String(n).padStart(2,'0')}</span>`).join('');
+                const jaStr = (ciclo.ja_sairam || []).map(n => `<span style="display:inline-block; width:30px; height:30px; border-radius:50%; background:var(--success); color:#000; text-align:center; line-height:30px; font-weight:800; margin:4px; font-family:'JetBrains Mono'">${String(n).padStart(2,'0')}</span>`).join('');
+                
+                // Calcular média a partir do histórico
+                const mediaDuracao = ciclo.historico.length > 0 
+                    ? (ciclo.historico.reduce((acc, c) => acc + c.duracao, 0) / ciclo.historico.length).toFixed(1)
+                    : "8.0";
+
+                cicloDiv.innerHTML = `
+                    <div style="text-align:center; margin-bottom:15px;">
+                        <div style="font-size:0.7rem; color:var(--text-muted); margin-bottom:5px;">CONCURSOS CORRENDO: ${ciclo.concursos}</div>
+                        <div style="font-size:2.5rem; font-weight:800; color:var(--accent)">${(ciclo.faltam || []).length} <span style="font-size:0.8rem; color:var(--text-muted)">RESTANTES</span></div>
+                    </div>
+                    <div style="margin-bottom:15px;">
+                        <div style="font-size:0.6rem; color:var(--text-muted); margin-bottom:5px;">JÁ SORTEADAS:</div>
+                        <div style="display:flex; flex-wrap:wrap; justify-content:center;">${jaStr}</div>
+                    </div>
+                    <div>
+                        <div style="font-size:0.6rem; color:var(--text-muted); margin-bottom:5px;">FALTAM PARA FECHAR:</div>
+                        <div style="display:flex; flex-wrap:wrap; justify-content:center;">${faltamStr}</div>
+                    </div>
+                    <div style="margin-top:15px; padding:10px; background:rgba(0,0,0,0.2); border-radius:10px; font-size:0.65rem; color:var(--text-muted);">
+                        Início: ${ciclo.inicio} | Média dur.: ${mediaDuracao} sorteios
+                    </div>
+                `;
+            }
         }
 
         function renderChart(data) {

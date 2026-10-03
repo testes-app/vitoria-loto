@@ -53,6 +53,7 @@ def menu_principal():
  21. ⚡ Score Master (17 dezenas)
  22. 📈 Índice Preditivo (Motor Turbo)
  23. 🔥 Jogos de 15 (Núcleo Quente)
+ 37. 📂 Ver Resultados Gerados (Score Master / Preditivo)
 
 {Fore.YELLOW}  ── MEMÓRIA E CONFERÊNCIA ───────────────────────{Style.RESET_ALL}
  24. 📄 Ver últimos jogos gerados
@@ -60,6 +61,7 @@ def menu_principal():
  28. 💾 Registrar jogo na memória
  29. 🌐 Conferir resultado (Automático)
  30. 🧠 Ver jogos salvos (Memória)
+ 31. 🧹 Limpar Memória (Zerar tudo)
 
 {Fore.MAGENTA}  ── INTELIGÊNCIA UNIFICADA — O VEREDITO ────────{Style.RESET_ALL}
  60. 🏛️ Auditor Supremo (Cérebro Unificado)
@@ -107,12 +109,15 @@ def menu_principal():
  44. 📈 Sequências consecutivas (diagrama)
  45. 🔄 Repetições do sorteio anterior (diagrama)
 
-{Fore.CYAN}  ── CONFIGURAÇÕES E UTILITÁRIOS ──────────────────{Style.RESET_ALL}
- 80. 🗺️ Mapa de Calor Unificado (Todos os Reis)
- 86. 🔥 Mapa de Calor por Pontos (Últimos 30)
- 90. 🧠 SUPER FILTRO IA SUPREMO (Auditor + Térmico)
- 91. 🎲 GERAR JOGOS — SUPREMACIA IA (Top 19)
- 100. 🚀 PROJETO AGI NRO 1 — O CONTROLADOR (Auto-Pilot Master)
+ {Fore.CYAN}  ── CONFIGURAÇÕES E UTILITÁRIOS ──────────────────{Style.RESET_ALL}
+  80. 🗺️ Mapa de Calor Unificado (Todos os Reis)
+  86. 🔥 Mapa de Calor por Pontos (Últimos 30)
+  90. 🧠 SUPER FILTRO IA SUPREMO (Auditor + Térmico)
+  91. 🎲 GERAR JOGOS — SUPREMACIA IA (Top 19)
+  100. 🚀 PROJETO AGI NRO 1 — O CONTROLADOR (Auto-Pilot Master)
+  101. 🔮 AUDITOR EVOLUTIVO — O PRÓXIMO NÍVEL (Passo a Passo)
+  102. 🔄 Monitor de Ciclo Interno (Reis 19)
+  103. 📊 MONITOR CICLO R14 (FORA) — ALVO 15 PTS
 
 {Fore.RED}  0.  🚪 Sair{Style.RESET_ALL}
 """)

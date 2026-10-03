@@ -30,6 +30,7 @@ from src.analysis.stats import (
     exibir_resumo_ciclos_unificado
 )
 from src.analysis.auditor_supremo import rodar_auditoria_suprema, exibir_suplemacia_ia, gerar_jogos_suplemacia
+from src.analysis.auditor_evolutivo import rodar_auditoria_evolutiva
 from src.analysis.turbo import (
     rodar_score_master, rodar_indice_preditivo, gerar_jogos_15_do_preditivo,
     gerar_jogos_cacada_ciclo, mostrar_ultimo_concurso, exibir_ranking_csv,
@@ -153,7 +154,6 @@ def main():
             distribuicao_quadrante(df)
 
         elif opcao == "46":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame.json"
             if not path.exists():
@@ -165,7 +165,6 @@ def main():
             pausar()
 
         elif opcao == "47":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame.json"
             if not path.exists():
@@ -191,7 +190,6 @@ def main():
             pausar()
 
         elif opcao == "48":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame.json"
             if not path.exists():
@@ -204,7 +202,6 @@ def main():
             pausar()
 
         elif opcao == "49":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame.json"
             if not path.exists():
@@ -217,7 +214,6 @@ def main():
             pausar()
 
         elif opcao == "50":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_18.json"
             if not path.exists():
@@ -229,7 +225,6 @@ def main():
             pausar()
 
         elif opcao == "51":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_18.json"
             if not path.exists():
@@ -255,7 +250,6 @@ def main():
             pausar()
 
         elif opcao == "52":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_18.json"
             if not path.exists():
@@ -268,7 +262,6 @@ def main():
             pausar()
 
         elif opcao == "53":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_18.json"
             if not path.exists():
@@ -281,7 +274,6 @@ def main():
             pausar()
 
         elif opcao == "54":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_18.json"
             if not path.exists():
@@ -295,7 +287,6 @@ def main():
             pausar()
 
         elif opcao == "56":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame.json"
             if not path.exists():
@@ -309,7 +300,6 @@ def main():
             pausar()
 
         elif opcao == "55":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_18.json"
             if not path.exists():
@@ -329,7 +319,6 @@ def main():
             pausar()
 
         elif opcao == "57":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame.json"
             if not path.exists():
@@ -351,7 +340,6 @@ def main():
             pausar()
 
         elif opcao == "61":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_19.json"
             if path.exists():
@@ -362,7 +350,6 @@ def main():
             pausar()
 
         elif opcao == "62":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_19.json"
             if path.exists():
@@ -385,7 +372,6 @@ def main():
             pausar()
 
         elif opcao == "63":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_19.json"
             if path.exists():
@@ -397,7 +383,6 @@ def main():
             pausar()
 
         elif opcao == "64":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_19.json"
             if path.exists():
@@ -409,7 +394,6 @@ def main():
             pausar()
 
         elif opcao == "65":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_19.json"
             if not path.exists():
@@ -430,7 +414,6 @@ def main():
             pausar()
 
         elif opcao == "66":
-
             bp = Path(__file__).parent
             p = bp / "data" / "hall_of_fame_19.json"
             if p.exists():
@@ -441,7 +424,6 @@ def main():
             pausar()
 
         elif opcao == "71":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_20.json"
             if path.exists():
@@ -452,7 +434,6 @@ def main():
             pausar()
 
         elif opcao == "72":
-
             base_dir = Path(__file__).parent
             path = base_dir / "data" / "hall_of_fame_20.json"
             if path.exists():
@@ -550,6 +531,25 @@ def main():
             rodar_agi_controlador(df, Path(__file__).parent)
             pausar()
         
+        elif opcao == "101":
+            rodar_auditoria_evolutiva(df, Path(__file__).parent)
+            pausar()
+        
+        elif opcao == "102":
+            bp = Path(__file__).parent
+            p = bp / "data" / "hall_of_fame_19.json"
+            if p.exists():
+                with open(p, "r", encoding="utf-8") as f: d = json.load(f)
+                exibir_resumo_ciclos_completo(df, d, label="19 DZ")
+            else:
+                print(f"  {Fore.RED}❌ Arquivo de 19 DZ não encontrado.{Style.RESET_ALL}")
+            pausar()
+        
+        elif opcao == "103":
+            from src.analysis.stats import exibir_monitor_r14_fora
+            exibir_monitor_r14_fora(df)
+            pausar()
+        
         elif opcao == "91":
             from src.analysis.auditor_supremo import gerar_jogos_suplemacia
             n = pedir_numero("  Quantos jogos gerar? (1-50): ", 1, 50)
@@ -572,11 +572,8 @@ def main():
                   else f"  {Fore.YELLOW}Dados já atualizados.{Style.RESET_ALL}")
 
         elif opcao == "60":
-
             rodar_auditoria_suprema(df, Path(__file__).parent)
             pausar()
-
-
 
         elif opcao == "81":
             base_dir = Path(__file__).parent
@@ -708,7 +705,11 @@ def main():
         elif opcao == "21":
             tam = pedir_numero("  Tamanho da combinação (15-18): ", 15, 18)
             top = pedir_numero("  Quantos resultados salvar? (50-500): ", 50, 500)
-            rodar_score_master(df, tamanho=tam, top_n=top)
+            jogos_raw = rodar_score_master(df, tamanho=tam, top_n=top)
+            if jogos_raw:
+                trainer._ultimos_jogos = [list(j[0]) if isinstance(j, tuple) else j for j in jogos_raw]
+                print(f"  {Fore.GREEN}✅ {len(jogos_raw)} jogos salvos na memória!{Style.RESET_ALL}")
+            input("\n  Pressione ENTER para continuar...")
 
         elif opcao == "22":
             tam = pedir_numero("  Tamanho da combinação (15-18): ", 15, 18)
@@ -735,7 +736,7 @@ def main():
         elif opcao == "24":
             if not hasattr(trainer, "_ultimos_jogos") or not trainer._ultimos_jogos:
                 try:
-                    with open("/mnt/c/Users/nome_do_usuario/Desktop/super-lotofacil/data/ultimos_jogos.json", "r") as _f:
+                    with open(Path(__file__).parent / "data" / "ultimos_jogos.json", "r") as _f:
                         trainer._ultimos_jogos = json.load(_f)
                     print(f"  {Fore.CYAN}📂 Jogos carregados do arquivo salvo!{Style.RESET_ALL}")
                 except:
@@ -810,7 +811,7 @@ def main():
             exibir_memoria(n)
 
         elif opcao == "31":
-            exibir_aprendizado()
+            limpar_memoria()
 
         elif opcao == "40":
             n = pedir_numero("  Exibir quantos sorteios recentes? (5-4000): ", 5, 4000)
@@ -846,6 +847,57 @@ def main():
 
         elif opcao == "35":
             alerta_saldo_semanal()
+
+        elif opcao == "37":
+            import os as _os37
+            resultado_dir = Path(__file__).parent / "resultados"
+            print(f"\n{Fore.CYAN}{'═'*65}")
+            print(f"  📂 RESULTADOS GERADOS — CARTELAS SALVAS")
+            print(f"{'═'*65}{Style.RESET_ALL}")
+
+            if not resultado_dir.exists() or not any(resultado_dir.iterdir()):
+                print(f"\n  {Fore.YELLOW}⚠️  Nenhum resultado gerado ainda.{Style.RESET_ALL}")
+                print(f"  Use a opção 21 (Score Master) ou 22 (Índice Preditivo) primeiro!")
+            else:
+                # Listar arquivos disponíveis
+                arquivos = sorted(resultado_dir.glob("*.*"))
+                print(f"\n  {Fore.GREEN}📁 Pasta: {resultado_dir}{Style.RESET_ALL}")
+                print(f"  {Fore.WHITE}{'─'*60}{Style.RESET_ALL}")
+                for arq in arquivos:
+                    tamanho = arq.stat().st_size
+                    if tamanho > 1024:
+                        tam_str = f"{tamanho/1024:.1f} KB"
+                    else:
+                        tam_str = f"{tamanho} bytes"
+                    icone = "📊" if arq.suffix == ".csv" else "📄"
+                    print(f"  {icone} {arq.name:<35} ({tam_str})")
+                print(f"  {Fore.WHITE}{'─'*60}{Style.RESET_ALL}")
+
+                # Perguntar qual arquivo exibir
+                txt_files = [a for a in arquivos if a.suffix == ".txt"]
+                if txt_files:
+                    print(f"\n  {Fore.YELLOW}Arquivos TXT disponíveis para visualizar:{Style.RESET_ALL}")
+                    for i, t in enumerate(txt_files, 1):
+                        print(f"    {i}. {t.name}")
+                    print(f"    0. Pular (só abrir a pasta)")
+
+                    escolha = pedir_string(f"\n  Qual exibir? (1-{len(txt_files)} ou 0): ")
+                    if escolha.isdigit() and 1 <= int(escolha) <= len(txt_files):
+                        arq_escolhido = txt_files[int(escolha) - 1]
+                        print(f"\n{Fore.CYAN}{'═'*65}")
+                        print(f"  📄 {arq_escolhido.name}")
+                        print(f"{'═'*65}{Style.RESET_ALL}\n")
+                        with open(arq_escolhido, "r", encoding="utf-8") as _f37:
+                            conteudo = _f37.read()
+                        print(conteudo)
+
+                # Oferecer abrir no Explorer
+                print(f"\n  {Fore.CYAN}Deseja abrir a pasta no Windows Explorer?{Style.RESET_ALL}")
+                abrir = pedir_string("  (s/n): ").lower()
+                if abrir in ("s", "sim", "y", "yes"):
+                    pasta_win = str(resultado_dir).replace("/", "\\")
+                    _os37.system(f'explorer "{pasta_win}" 2>/dev/null || xdg-open "{resultado_dir}" 2>/dev/null || echo "  Abra manualmente: {resultado_dir}"')
+                    print(f"  {Fore.GREEN}✅ Pasta aberta!{Style.RESET_ALL}")
 
         # ── ISOLATION FOREST ──────────────────────────
         elif opcao == "36":

@@ -109,12 +109,52 @@ class AGICore:
         # 3. Analisar a Vida das Dezenas (Nova Camada AGI v1.1)
         perfil_vida = self.analisar_vida_dezenas()
         
+        # 4. Encontrar o Melhor Rei de 20 DZ (Base para a Brecha)
+        from src.analysis.stats import calcular_mapa_calor_pontos_pro
+        res_calor = calcular_mapa_calor_pontos_pro(self.df, {"20": self.auditor.hall_20})
+        # Pegar o Rei que mais pontuou nos últimos 5 sorteios
+        melhor_rei_id = "R15" # Default
+        max_pts = 0
+        for k in ["15", "14", "13", "12", "11"]:
+            pts = sum(d["pontos"]["20"].get(k, 0) for d in res_calor[:5])
+            if pts > max_pts:
+                max_pts = pts
+                melhor_rei_id = k
+        
         return {
             "suplemacia_power": pressao_suplemacia,
             "ia_health": saude_ia,
             "convergencia_top": veredito[:19],
-            "perfil_vida": perfil_vida
+            "perfil_vida": perfil_vida,
+            "melhor_rei_20": self.auditor.hall_20[melhor_rei_id]
         }
+
+    def extrair_brecha_20(self, analise):
+        """
+        Lógica Cirúrgica: Pega 20 dezenas e remove as 5 piores baseado no DNA individual.
+        """
+        rei = analise["melhor_rei_20"]
+        dezenas_20 = rei["dezenas"]
+        vida = analise["perfil_vida"]
+        
+        print(f"\n  {Fore.YELLOW}💉 INICIANDO EXTRAÇÃO CIRÚRGICA NO GRUPO: {rei['titulo']}...{Style.RESET_ALL}")
+        
+        # Rankear as 20 dezenas do Rei pelo 'Índice de Vida'
+        ranking_interno = []
+        for d in dezenas_20:
+            p = vida[d]
+            # Score de Vida: Frequência Recente + Bônus de Tendência
+            score_v = p['freq_recente'] + (5 if p['tendencia'] == "📈 ALTA" else -5)
+            ranking_interno.append({"dezena": d, "score_v": score_v})
+        
+        # Ordenar pelo pior score de vida para remover
+        ranking_interno.sort(key=lambda x: x["score_v"])
+        
+        eliminadas = [x["dezena"] for x in ranking_interno[:5]]
+        final_15 = sorted([d for d in dezenas_20 if d not in eliminadas])
+        
+        print(f"  {Fore.RED}✂️  DEZENAS REMOVIDAS (BRECHA): {eliminadas}{Style.RESET_ALL}")
+        return final_15
 
     def executar_maestro(self):
         """
@@ -143,13 +183,27 @@ class AGICore:
         # A AGI constrói o jogo unificando as fontes
         print(f"\n  {Fore.WHITE}Sincronizando modelos para o veredito final...{Style.RESET_ALL}")
         
-        # Aqui a AGI agiria como um super gerador
-        # Por enquanto, vamos usar a função de suplemacia como braço executor principal
+        # NOVO MODO: EXTRAÇÃO CIRÚRGICA (O Pulo do Gato)
+        jogo_cirurgico = self.extrair_brecha_20(analise)
+        
+        from src.analysis.stats import exibir_jogos
+        from src.analysis.memoria import registrar_jogos_memoria
+        from src.data.database import ultimo_concurso
+        
+        prox_conc = ultimo_concurso() + 1
+        
+        print(f"\n{Fore.GREEN}💎 JOGO CIRÚRGICO GERADO (A BRECHA DOS 20):{Style.RESET_ALL}")
+        exibir_jogos([jogo_cirurgico], f"AGI v1.2 — EXTRAÇÃO CIRÚRGICA (CONC {prox_conc})")
+        
+        # Também gera os jogos de suplemacia para diversificar
         from src.analysis.auditor_supremo import gerar_jogos_suplemacia
-        jogos = gerar_jogos_suplemacia(self.df, self.base_path, n_jogos=10)
+        gerar_jogos_suplemacia(self.df, self.base_path, n_jogos=5)
+        
+        # Registrar o jogo cirúrgico
+        registrar_jogos_memoria([jogo_cirurgico], concurso=prox_conc)
         
         self.salvar_aprendizado(analise)
-        return jogos
+        return jogo_cirurgico
 
     def salvar_aprendizado(self, data):
         log = []

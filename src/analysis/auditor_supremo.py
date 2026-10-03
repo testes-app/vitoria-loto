@@ -219,7 +219,7 @@ class AuditorSupremo:
         return ranking_convergencia
 
     def exibir_relatorio(self):
-        veredito = self.gerar_veredito()
+        veredito = self.gerar_veredito(usar_termica=True)
         ciclo_geral = self.calcular_ciclo_geral()
         
         print(f"\n{Fore.MAGENTA}╔{'═'*118}╗")
@@ -325,7 +325,7 @@ class AuditorSupremo:
                         parts = []
                         for n in novos_ativos:
                             f = frequencias_totais.get(n, 0)
-                            cor = (Fore.RED + Style.BRIGHT) if f >= 8 else (Fore.YELLOW if f >= 4 else Fore.WHITE)
+                            cor = (Fore.RED + Style.BRIGHT) if f >= 10 else (Fore.YELLOW if f >= 5 else Fore.WHITE)
                             parts.append(f"{cor}{n:02d}{Style.RESET_ALL}")
                         
                         short_conc = str(conc)[-4:]
@@ -362,6 +362,25 @@ class AuditorSupremo:
         exibir_jornada(self.hall_20, Fore.RED)
 
         print(f"\n  {Fore.GREEN}★ Dica: Dezenas em VERDE estão no Ciclo Geral.{Style.RESET_ALL} │ {Fore.RED}{Style.BRIGHT}●{Style.RESET_ALL} = Dezenas Ultra-Master (+10 Reis)")
+        print(f"  {Fore.MAGENTA}{'═'*120}{Style.RESET_ALL}")
+
+        # --- NOVA SEÇÃO: VEREDITO FINAL DE OURO ---
+        print(f"\n{Fore.YELLOW}🏆 VEREDITO FINAL — AS DEZENAS DE OURO (CONVERGÊNCIA TOTAL){Style.RESET_ALL}")
+        print(f"  {Fore.WHITE}Baseado em Ciclos de Elite, Atrasos, Temperatura Térmica e Sincronia.{Style.RESET_ALL}\n")
+
+        top_10 = veredito[:10]
+        for i, d in enumerate(top_10, 1):
+            sinc = f"{Fore.GREEN}[SINCRO]{Style.RESET_ALL}" if d['sincronia'] else ""
+            fontes = ", ".join(d['fontes'][:2]) + ("..." if len(d['fontes']) > 2 else "")
+            
+            # Barra de confiança baseada no score
+            conf = min(int(d['score'] / 5), 20)
+            barra_conf = "■" * conf + "□" * (20 - conf)
+            
+            print(f"  {Fore.CYAN}{i:02d}º{Style.RESET_ALL} Dezena {Fore.YELLOW}{d['dezena']:02d}{Style.RESET_ALL} │ Score: {Fore.GREEN}{int(d['score']):<4}{Style.RESET_ALL} │ {barra_conf} │ {fontes:<25} {sinc}")
+
+        print(f"\n  {Fore.CYAN}💡 DICA SUPREMA:{Style.RESET_ALL} As dezenas acima possuem a maior convergência entre")
+        print(f"  todos os recordistas. Use as {Fore.YELLOW}Top 5{Style.RESET_ALL} como base fixa em seus jogos.")
         print(f"  {Fore.MAGENTA}{'═'*120}{Style.RESET_ALL}")
 
 def exibir_suplemacia_ia(df, base_path):

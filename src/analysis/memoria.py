@@ -6,7 +6,7 @@ import sqlite3
 import pandas as pd
 from pathlib import Path
 from datetime import datetime
-from colorama import Fore, Style
+from colorama import Fore, Back, Style
 from src.data.scraper import buscar_concurso, _descobrir_ultimo_concurso
 
 DB_PATH = Path(__file__).parent.parent.parent / "data" / "lotofacil.db"
@@ -47,7 +47,7 @@ def init_memoria():
 
 
 def registrar_jogo(dezenas: list, concurso: int = 0,
-                    data: str = None, dia_semana: str = None, conn=None) -> int:
+                    data: str = None, dia_semana: str = None, label: str = "", conn=None) -> int:
     """Registra um jogo apostado. Retorna o ID."""
     fechar_ao_sair = False
     if conn is None:
@@ -65,9 +65,9 @@ def registrar_jogo(dezenas: list, concurso: int = 0,
 
     cursor = conn.execute("""
         INSERT INTO memoria_jogos
-        (data, concurso, dia_semana, dezenas, custo, saldo, semana)
-        VALUES (?, ?, ?, ?, 3.50, -3.50, ?)
-    """, [data, concurso, dia_semana, dz_str, semana])
+        (data, concurso, dia_semana, dezenas, custo, saldo, semana, label)
+        VALUES (?, ?, ?, ?, 3.50, -3.50, ?, ?)
+    """, [data, concurso, dia_semana, dz_str, semana, label])
     jogo_id = cursor.lastrowid
     
     if fechar_ao_sair:
@@ -89,19 +89,25 @@ def registrar_jogos_memoria(jogos: list, concurso: int = 0):
         conn.close()
 
 
-def conferir_resultado(jogo_id: int, acertos: int):
+def conferir_resultado(jogo_id: int, acertos: int, conn=None):
     """Atualiza resultado de um jogo após o sorteio."""
     premio = PREMIOS.get(acertos, 0.0)
     saldo = premio - 3.50
 
-    conn = get_conn()
+    fechar_em_seguida = False
+    if conn is None:
+        conn = get_conn()
+        fechar_em_seguida = True
+
     conn.execute("""
         UPDATE memoria_jogos
         SET acertos=?, premio=?, saldo=?, conferido=1
         WHERE id=?
     """, [acertos, premio, saldo, jogo_id])
-    conn.commit()
-    conn.close()
+    
+    if fechar_em_seguida:
+        conn.commit()
+        conn.close()
 
 
 def resumo_semana(semana: str = None) -> dict:
@@ -177,9 +183,19 @@ def exibir_memoria(ultimos_n: int = 10):
             pr_str = f"{Fore.RED}R$0,00{Style.RESET_ALL}"
 
         dz_fmt = str(row["dezenas"]).replace("-", " ")
-        print(f"  {int(row['id']):>4}  {row['data']:>12}  "
+        label = str(row["label"]) if row["label"] else ""
+        
+        # Se for VERDE, pintamos a linha toda de verde brilhante
+        if label == "VERDE":
+            cor_linha = Fore.GREEN + Style.BRIGHT
+            label_display = f" {Back.GREEN}{Fore.BLACK} [ESTRATÉGIA CICLO] {Style.RESET_ALL}"
+        else:
+            cor_linha = Fore.WHITE
+            label_display = ""
+
+        print(f"  {cor_linha}{int(row['id']):>4}  {row['data']:>12}  "
               f"{int(row['concurso']) if row['concurso'] else '?':>6}  "
-              f"{ac_str:>3}  {pr_str:>10}  {Fore.CYAN}{dz_fmt:<45}{Style.RESET_ALL}")
+              f"{ac_str:>3}  {pr_str:>10}  {dz_fmt:<45}{Style.RESET_ALL}{label_display}")
 
     # Resumo semanal
     sem = resumo_semana()
@@ -227,7 +243,7 @@ def registrar_jogo_interativo():
 
 
 def conferir_resultado_interativo():
-    """Interface para conferir resultado de um jogo com busca automática."""
+    """Interface para conferir resultado de um jogo com busca automática (suporta MULTI-CHECK)."""
     df = historico_completo()
     pendentes = df[df["conferido"] == 0]
 
@@ -237,61 +253,146 @@ def conferir_resultado_interativo():
 
     print(f"\n{Fore.CYAN}  ── JOGOS PENDENTES ──{Style.RESET_ALL}")
     for _, row in pendentes.iterrows():
-        print(f"  #{int(row['id'])} | {row['data']} | {row['dezenas']} | Conc: {int(row['concurso']) if row['concurso'] else '?'}")
+        print(f"  #{int(row['id']):<4} | {row['data']} | {row['dezenas']} | Conc: {int(row['concurso']) if row['concurso'] else '?'}")
 
-    jogo_id_input = input(f"\n  {Fore.GREEN}ID do jogo para conferir (ou Enter p/ cancelar): {Style.RESET_ALL}").strip()
-    if not jogo_id_input: return
-    if not jogo_id_input.isdigit():
-        print(f"  {Fore.RED}❌ ID inválido!{Style.RESET_ALL}")
+    print(f"\n  {Fore.WHITE}DICAS: Digite 'TUDO', uma lista (1,2,3) ou faixa (140-150){Style.RESET_ALL}")
+    entrada = input(f"  {Fore.GREEN}ID(s) para conferir (ou Enter p/ cancelar): {Style.RESET_ALL}").strip().upper()
+    
+    if not entrada: return
+
+    ids_alvo = []
+    if entrada == "TUDO":
+        ids_alvo = pendentes["id"].tolist()
+    else:
+        # Parse entrada (suporta virgula e hifen)
+        partes = entrada.replace(" ", "").split(",")
+        for p in partes:
+            if "-" in p:
+                try:
+                    inicio, fim = map(int, p.split("-"))
+                    ids_alvo.extend(range(min(inicio, fim), max(inicio, fim) + 1))
+                except: continue
+            elif p.isdigit():
+                ids_alvo.append(int(p))
+
+    # Filtra os que já estão conferidos e os que ainda estão pendentes
+    ja_conferidos = df[df["id"].isin(ids_alvo) & (df["conferido"] == 1)]
+    jogos_para_conferir = pendentes[pendentes["id"].isin(ids_alvo)]
+    
+    if jogos_para_conferir.empty:
+        if not ja_conferidos.empty:
+            print(f"  {Fore.YELLOW}ℹ️ Os jogos {ids_alvo} já foram conferidos.{Style.RESET_ALL}")
+            print(f"  {Fore.YELLOW}Use a opção 30 no menu para ver o histórico.{Style.RESET_ALL}")
+        else:
+            print(f"  {Fore.RED}❌ Nenhum ID válido ou pendente selecionado!{Style.RESET_ALL}")
         return
 
-    jogo_id = int(jogo_id_input)
-    jogo = df[df["id"] == jogo_id]
-    if jogo.empty:
-        print(f"  {Fore.RED}❌ Jogo não encontrado!{Style.RESET_ALL}")
-        return
-
-    jogo = jogo.iloc[0]
-    num_aposta = [int(n) for n in str(jogo["dezenas"]).split("-")]
-    conc_alvo = int(jogo["concurso"]) if jogo["concurso"] else 0
-
-    print(f"\n  {Fore.CYAN}🔍 Buscando resultado oficial...{Style.RESET_ALL}")
+    print(f"\n  {Fore.CYAN}🔍 Iniciando conferência de {len(jogos_para_conferir)} jogo(s)...{Style.RESET_ALL}")
     
-    # Se não tem concurso definido, tenta o último
-    if conc_alvo == 0:
-        conc_alvo = _descobrir_ultimo_concurso()
-        if not conc_alvo:
-            print(f"  {Fore.RED}❌ Falha ao conectar com a API.{Style.RESET_ALL}")
-            return
-
-    resultado_data = buscar_concurso(conc_alvo)
-    if not resultado_data:
-        print(f"  {Fore.RED}❌ Resultado do concurso {conc_alvo} ainda não disponível.{Style.RESET_ALL}")
-        return
-
-    from src.data.scraper import parse_concurso
-    parsed = parse_concurso(resultado_data)
-    if not parsed:
-        print(f"  {Fore.RED}❌ Erro ao processar dados da API.{Style.RESET_ALL}")
-        return
-
-    conc_oficial, data_oficial, dezenas_oficiais = parsed
+    # Cache de resultados para não repetir API calls (Conc -> (conc, data, dezenas))
+    cache_resultados = {}
+    total_premio = 0
+    total_tentados = len(jogos_para_conferir)
+    processados = 0
+    falhas = 0
     
-    # Cálculo de acertos
-    set_aposta = set(num_aposta)
-    set_oficial = set(dezenas_oficiais)
-    acertos = len(set_aposta & set_oficial)
-    
-    # Confirmação visual
-    print(f"  {Fore.GREEN}✅ Resultado encontrado: Concurso {conc_oficial} ({data_oficial}){Style.RESET_ALL}")
-    dz_res_str = " ".join(f"{n:02d}" for n in sorted(dezenas_oficiais))
-    print(f"  Dezenas Oficiais: {Fore.YELLOW}{dz_res_str}{Style.RESET_ALL}")
+    from src.data.scraper import parse_concurso  # Import local para evitar circular
 
-    conferir_resultado(jogo_id, acertos)
+    # Conexão única para o lote de atualizações (evita Disk I/O Error no Windows)
+    conn = get_conn()
+    try:
+        for _, jogo in jogos_para_conferir.iterrows():
+            jogo_id = int(jogo["id"])
+            num_aposta = [int(n) for n in str(jogo["dezenas"]).split("-")]
+            conc_alvo = int(jogo["concurso"]) if jogo["concurso"] else 0
+            
+            # Se não tem concurso definido no registro, tenta o último disponível
+            if conc_alvo == 0:
+                if "ultimo" not in cache_resultados:
+                    print(f"  {Fore.CYAN}📡 Descobrindo último concurso...{Style.RESET_ALL}")
+                    cache_resultados["ultimo"] = _descobrir_ultimo_concurso()
+                conc_alvo = cache_resultados["ultimo"]
+                
+            if not conc_alvo:
+                print(f"  {Fore.RED}❌ #{jogo_id}: Concurso não determinado.{Style.RESET_ALL}")
+                falhas += 1
+                continue
+
+            # Busca/Parse do resultado (com cache)
+            if conc_alvo not in cache_resultados:
+                res_api = buscar_concurso(conc_alvo)
+                if res_api:
+                    cache_resultados[conc_alvo] = parse_concurso(res_api)
+                else:
+                    cache_resultados[conc_alvo] = None
+
+            resultado = cache_resultados.get(conc_alvo)
+            if not resultado:
+                print(f"  {Fore.RED}❌ #{jogo_id:03d}: Resultado do concurso {conc_alvo} indisponível.{Style.RESET_ALL}")
+                falhas += 1
+                continue
+
+            conc_oficial, data_oficial, dezenas_oficiais = resultado
+            
+            # Cálculo de acertos
+            acertos = len(set(num_aposta) & set(dezenas_oficiais))
+            
+            # Atualiza no banco usando a conexão aberta
+            conferir_resultado(jogo_id, acertos, conn=conn)
+            
+            premio = PREMIOS.get(acertos, 0.0)
+            total_premio += premio
+            processados += 1
+            
+            # Feedback individual simplificado
+            cor_ac = Fore.GREEN if acertos >= 11 else Fore.WHITE
+            print(f"  {Fore.WHITE}#{jogo_id:03d}{Style.RESET_ALL} | Conc {conc_oficial} | "
+                f"Acertos: {cor_ac}{acertos:02d}{Style.RESET_ALL} | Prêmio: R${premio:7.2f}")
+        
+        conn.commit() # Salva tudo de uma vez
+    except Exception as e:
+        print(f"  {Fore.RED}❌ Erro durante o processo: {e}{Style.RESET_ALL}")
+        conn.rollback()
+    finally:
+        conn.close()
+
+    # Resumo final
+    custo_total = processados * 3.50
+    saldo_total = total_premio - custo_total
+    cor_saldo = Fore.GREEN if saldo_total >= 0 else Fore.RED
     
-    premio = PREMIOS.get(acertos, 0.0)
-    saldo = premio - 3.50
-    cor = Fore.GREEN if saldo >= 0 else Fore.RED
+    print(f"\n  {Fore.GREEN}✅ Processo concluído!{Style.RESET_ALL}")
+    print(f"  Foram processados {processados} de {total_tentados} selecionados.")
+    if falhas > 0:
+        print(f"  {Fore.YELLOW}Atenção: {falhas} jogos foram pulados (resultado indisponível).{Style.RESET_ALL}")
+        
+    if processados > 0:
+        print(f"  Total Prêmios: {Fore.GREEN}R${total_premio:.2f}{Style.RESET_ALL}")
+        print(f"  {cor_saldo}Saldo da operação: R${saldo_total:+.2f}{Style.RESET_ALL}")
     
-    print(f"\n  {Fore.GREEN}✅ Conferência concluída!{Style.RESET_ALL}")
-    print(f"  Acertos: {Fore.CYAN}{acertos}{Style.RESET_ALL} | Prêmio: {Fore.GREEN}R${premio:.2f}{Style.RESET_ALL} | {cor}Saldo: R${saldo:+.2f}{Style.RESET_ALL}")
+    print(f"\n  Pressione ENTER para continuar...")
+    input()
+
+
+def limpar_memoria():
+    """Apaga todos os jogos registrados e reseta o saldo."""
+    print(f"\n{Fore.RED}{Style.BRIGHT}  ⚠️  CUIDADO: Isso apagará TODO o histórico de jogos e prêmios!{Style.RESET_ALL}")
+    confirmar = input(f"  Digite {Fore.RED}'LIMPAR'{Style.RESET_ALL} para confirmar: ").strip().upper()
+    
+    if confirmar == "LIMPAR":
+        conn = get_conn()
+        try:
+            conn.execute("DELETE FROM memoria_jogos")
+            # Reseta o contador de ID (sqlite_sequence)
+            conn.execute("DELETE FROM sqlite_sequence WHERE name='memoria_jogos'")
+            conn.commit()
+            print(f"\n  {Fore.GREEN}✅ Memória zerada com sucesso! Pronto para começar de novo.{Style.RESET_ALL}")
+        except Exception as e:
+            print(f"  {Fore.RED}❌ Erro ao limpar: {e}{Style.RESET_ALL}")
+        finally:
+            conn.close()
+    else:
+        print(f"\n  {Fore.YELLOW}Ação cancelada.{Style.RESET_ALL}")
+
+    print(f"\n  Pressione ENTER para continuar...")
+    input()

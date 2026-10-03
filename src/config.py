@@ -2,7 +2,9 @@ import os
 from pathlib import Path
 
 # Caminhos base
-BASE_DIR = Path("c:/Users/nome_do_usuario/Desktop/vitoria-loto")
+import os as _os
+BASE_DIR = Path(__file__).resolve().parent.parent
+VAULT_DIR = Path(_os.environ.get("VITORIA_VAULT", str(BASE_DIR.parent / "VITORIA_LOTO")))
 DATA_DIR = BASE_DIR / "data"
 MODELS_DIR = BASE_DIR / "models"
 ANALYSIS_DIR = BASE_DIR / "analises"

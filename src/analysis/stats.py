@@ -1266,7 +1266,7 @@ def exibir_radar_unificado_reis(df: pd.DataFrame, dados_halls: dict):
         "20": Fore.LIGHTRED_EX,
     }
 
-    radar_data = calcular_radar_pro(df, dados_halls)
+    radar_data = calcular_stats_completos_reis(df, dados_halls)
     width = 138
     print(f"\n{Fore.LIGHTCYAN_EX}╔{'═'*width}╗")
     titulo = f"📡 RADAR UNIFICADO DE JEJUM — STATUS DE OPORTUNIDADE ATUAL (17-20 DZ)"
@@ -1409,6 +1409,92 @@ def exibir_resumo_ciclos_unificado(df: pd.DataFrame, dados_halls: dict):
     print(f"\n  {Fore.YELLOW}Legenda: CONC = Sorteios passados no ciclo atual | FALTA = Dezenas que ainda não saíram no ciclo.{Style.RESET_ALL}")
     print(f"  {Fore.MAGENTA}💡 ESTRATÉGIA: Foque nos Reis que faltam entre {Fore.RED}01 e 03 dezenas{Style.RESET_ALL}. "
           f"Eles são os alvos maduros para a Caçada de Ciclo.{Style.RESET_ALL}")
+
+def calcular_ciclo_r14_fora(df: pd.DataFrame):
+    """
+    Calcula o estado absoluto do ciclo das dezenas de fora do R14.
+    Retorna dicionário com dezenas pendentes, início e histórico.
+    """
+    target = {5, 7, 8, 14, 16}
+    num_cols = [f"n{i:02d}" for i in range(1, 16)]
+    df_sorted = df.sort_values("concurso").reset_index(drop=True)
+    
+    ciclos_completos = []
+    vistos_atual = set()
+    inicio_ciclo_atual = df_sorted.iloc[0]["concurso"] if not df_sorted.empty else 0
+    
+    for _, row in df_sorted.iterrows():
+        concurso = int(row["concurso"])
+        sorteio = set(int(row[c]) for c in num_cols)
+        vistos_atual.update(sorteio & target)
+        
+        if vistos_atual == target:
+            ciclos_completos.append({
+                "inicio": int(inicio_ciclo_atual),
+                "fim": int(concurso),
+                "duracao": int(concurso - inicio_ciclo_atual + 1)
+            })
+            vistos_atual = set()
+            inicio_ciclo_atual = concurso + 1
+
+    faltam = sorted(list(target - vistos_atual))
+    concurso_ultimo = int(df_sorted.iloc[-1]["concurso"]) if not df_sorted.empty else 0
+    concursos_correndo = int(concurso_ultimo - inicio_ciclo_atual + 1) if concurso_ultimo >= inicio_ciclo_atual else 0
+
+    # Calcular Média Global de todos os ciclos
+    duracoes = [c["duracao"] for c in ciclos_completos]
+    media_global = sum(duracoes) / len(duracoes) if duracoes else 0
+
+    return {
+        "alvo": sorted(list(target)),
+        "inicio": int(inicio_ciclo_atual),
+        "concursos": concursos_correndo,
+        "faltam": faltam,
+        "ja_sairam": sorted(list(vistos_atual)),
+        "media_global": round(media_global, 1),
+        "historico": ciclos_completos[-10:] # Últimos 10 ciclos
+    }
+
+def exibir_monitor_r14_fora(df: pd.DataFrame):
+    """
+    Monitor Especial: Ciclo das 5 dezenas de fora do REI R14 (20 DZ).
+    Alvo: 05, 07, 08, 14, 16
+    """
+    res = calcular_ciclo_r14_fora(df)
+    
+    print(f"\n{Fore.CYAN}╔{'═'*62}╗")
+    print(f"║ 📊 MONITOR ABSOLUTO DE CICLO (DESDE CONC. 001)             ║")
+    print(f"║ ALVO: FORA DO REI R14 (05, 07, 08, 14, 16)                ║")
+    print(f"╚{'═'*62}╝{Style.RESET_ALL}")
+    
+    print(f"\n  {Fore.YELLOW}ESTATÍSTICAS GERAIS:{Style.RESET_ALL}")
+    print(f"  Média de fechamento: {Fore.GREEN}{res['media_global']} sorteios{Style.RESET_ALL}")
+    
+    if res["historico"]:
+        print(f"\n  {Fore.WHITE}Últimos 5 Ciclos Fechados:{Style.RESET_ALL}")
+        for c in res["historico"][-5:]:
+            print(f"  - Ciclo: {c['inicio']:>4} até {c['fim']:>4} │ Duração: {c['duracao']:2d} sorteios")
+
+    print(f"\n  {Fore.YELLOW}ESTADO DO CICLO ATUAL (EM ABERTO):{Style.RESET_ALL}")
+    print(f"  Início: {res['inicio']} │ Correndo há: {res['concursos']} sorteios")
+    
+    if not res["faltam"]:
+        print(f"\n  {Fore.GREEN}✅ TUDO EM DIA! O ciclo fechou no último sorteio.{Style.RESET_ALL}")
+    else:
+        print(f"\n  {Fore.CYAN}🚀 PENDENTES PARA FECHAR (BLOQUEIAM O R14):{Style.RESET_ALL}")
+        dz_faltantes = "  ".join(f"{d:02d}" for d in res["faltam"])
+        print(f"  {Back.RED}{Fore.WHITE} {dz_faltantes} {Style.RESET_ALL}")
+        
+        print(f"\n  {Fore.WHITE}Progresso: {len(res['ja_sairam'])} / 5 coletadas.{Style.RESET_ALL}")
+        
+        if len(res["faltam"]) <= 2:
+            print(f"\n  {Fore.RED}🚨 ALERTA DE MATURIDADE: Restam apenas {len(res['faltam'])}!{Style.RESET_ALL}")
+            print(f"  O REI R14 está em ponto de bala para os 14/15 pontos.")
+
+    print(f"\n{Fore.MAGENTA}💡 ESTRATÉGIA:{Style.RESET_ALL}")
+    print(f"  Jogar no R14 enquanto o ciclo estiver no início ou com")
+    print(f"  muitas dezenas pendentes. O R14 ama ciclos longos!")
+    print(f"\n{Fore.CYAN}{'═'*64}{Style.RESET_ALL}")
 
 def exibir_ciclo_unificado(df, dados_halls):
     """Alias para compatibilidade com main.py"""
