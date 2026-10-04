@@ -1,0 +1,152 @@
+=== src ===
+         0  15/03/2026  src\__init__.py
+       965  03/10/2026  src\config.py
+      1396  18/03/2026  src\ml_models.py
+         0  15/03/2026  src\analysis\__init__.py
+      9387  17/04/2026  src\analysis\agi_core.py
+      6726  15/03/2026  src\analysis\aprendizado.py
+      8271  26/04/2026  src\analysis\auditor_evolutivo.py
+     22081  26/04/2026  src\analysis\auditor_supremo.py
+      7395  15/03/2026  src\analysis\carteira.py
+     12380  14/04/2026  src\analysis\fechamento.py
+      2570  17/03/2026  src\analysis\ia_analista.py
+      2438  09/04/2026  src\analysis\intelligence.py
+     14927  03/05/2026  src\analysis\memoria.py
+      6882  15/03/2026  src\analysis\notificador.py
+       586  21/03/2026  src\analysis\opcao40.py
+     65337  10/05/2026  src\analysis\stats.py
+     30272  20/05/2026  src\analysis\turbo.py
+         0  15/03/2026  src\data\__init__.py
+      2143  15/03/2026  src\data\database.py
+      3134  15/03/2026  src\data\loader.py
+      3819  15/03/2026  src\data\scraper.py
+         0  18/03/2026  src\features\__init__.py
+      1234  18/03/2026  src\features\engineering.py
+         0  15/03/2026  src\models\__init__.py
+      4795  15/03/2026  src\models\ensemble.py
+=== data ===
+      6729  03/05/2026  data\analysis_r14_extended.json
+      1297  03/05/2026  data\analysis_r14.json
+       103  19/03/2026  data\auto_status.json
+     16467  04/04/2026  data\auto.log
+      1983  03/05/2026  data\ciclo_r14_fora.json
+      2414  21/03/2026  data\fechamento_25dz_11pts.json
+       943  16/08/2026  data\fechamento_jogos.json
+      2378  12/04/2026  data\hall_of_fame_18.json
+      2466  12/04/2026  data\hall_of_fame_19.json
+      2554  12/04/2026  data\hall_of_fame_20.json
+      2247  11/04/2026  data\hall_of_fame.json
+      3096  03/05/2026  data\jogos_estrategia_r14.json
+    221184  03/10/2026  data\lotofacil.db
+        55  04/04/2026  data\ultimos_jogos.json
+       644  03/02/2026  data\cache\concurso_3604.json
+=== models ===
+ 220133000  25/03/2026  models\ensemble.pkl
+   1658263  25/03/2026  models\lstm_model.keras
+=== config ===
+        66  19/03/2026  config\email_config.txt
+      3196  01/02/2026  config\settings.yaml
+=== resultados ===
+    107700  12/04/2026  resultados\indice_preditivo.csv
+      6624  12/04/2026  resultados\indice_preditivo.txt
+     79053  20/05/2026  resultados\score_master.csv
+      5986  20/05/2026  resultados\score_master.txt
+=== analises ===
+      3723  22/03/2026  analises\frequencia_geral.html
+      4131  22/03/2026  analises\padrao_dia_semana.html
+      6036  22/03/2026  analises\padrao_dia_semana.txt
+      2971  22/03/2026  analises\parceiros_numero01.html
+       817  22/03/2026  analises\parceiros_numero01.txt
+     15998  22/03/2026  analises\parceiros.html
+       505  22/03/2026  analises\pares_frequentes.txt
+       374  22/03/2026  analises\README.md
+     10708  21/04/2026  analises\repeticoes_anterior.html
+      2341  22/03/2026  analises\sequencias.html
+       554  22/03/2026  analises\sequencias.txt
+=== docs ===
+=== tests ===
+=== 04. Auditorias ===
+      3273  10/05/2026  04. Auditorias\Auditor-Supremo-Auto.md
+      1529  10/05/2026  04. Auditorias\Auditor-Supremo.md
+=== c ===
+=== scratch ===
+      1329  12/04/2026  scratch\analisar_atraso_total.py
+      2941  03/05/2026  scratch\analisar_ciclo_fora.py
+       834  03/10/2026  scratch\analisar_manual.py
+      2787  21/04/2026  scratch\analise_ciclos_top10.py
+      1657  19/04/2026  scratch\analise_detalhada_rei.py
+      2249  01/05/2026  scratch\analise_rei_20_14.py
+      7282  01/05/2026  scratch\analyze_panel.py
+      1873  03/05/2026  scratch\analyze_r14_extended.py
+      1887  03/05/2026  scratch\analyze_r14.py
+      1921  21/04/2026  scratch\auditoria_realidade.py
+      2568  21/04/2026  scratch\auditoria_rei_12.py
+      1308  09/04/2026  scratch\auditoria_rei.py
+      2560  03/10/2026  scratch\busca_suprema_reis.py
+      1527  03/10/2026  scratch\caçar_11_pontos.py
+      4531  12/04/2026  scratch\cacar_reis_19.py
+      2832  12/04/2026  scratch\caçar_reis_19.py
+      4221  12/04/2026  scratch\cacar_reis_20.py
+      1048  03/10/2026  scratch\check_rei_perf.py
+      3710  03/10/2026  scratch\ciclo_rei_12.py
+       883  03/10/2026  scratch\clean_ui.py
+      4343  21/04/2026  scratch\continuar_analise.py
+       445  26/04/2026  scratch\criar_atalho.ps1
+      3414  01/05/2026  scratch\desdobramento_rei.py
+      2916  26/04/2026  scratch\desktop_cleaner.py
+      1798  21/04/2026  scratch\eficiencia_pratica.py
+=== _scripts ===
+      8902  10/05/2026  _scripts\atualiza_vault_loto.py
+     12911  03/10/2026  _scripts\auditar_voz.py
+      9431  10/05/2026  _scripts\auditor_supremo.py
+      7425  10/05/2026  _scripts\consultar_reis.py
+      1165  03/10/2026  _scripts\painel_reis_terminal.py
+     22363  03/10/2026  _scripts\vitoria_bridge.py
+=== IMPORTS main.py ===
+import sys
+import json
+from pathlib import Path
+from colorama import Fore, Back, Style, init
+from src.config import JOBS_PATH
+from src.data.database import init_db, carregar_sorteios, ultimo_concurso
+from src.data.scraper import atualizar_dados, buscar_historico_completo
+from src.data.loader import carregar_csv, carregar_excel
+from src.analysis.stats import (
+from src.analysis.auditor_supremo import rodar_auditoria_suprema, exibir_suplemacia_ia, gerar_jogos_suplemacia
+from src.analysis.auditor_evolutivo import rodar_auditoria_evolutiva
+from src.analysis.turbo import (
+from src.analysis.ia_analista import exibir_analise_ia
+from src.analysis.memoria import registrar_jogo_interativo, conferir_resultado_interativo, exibir_memoria, init_memoria
+from src.analysis.aprendizado import exibir_aprendizado
+from src.analysis.carteira import exibir_carteira
+from src.analysis.notificador import configurar_email_interativo, alerta_jogo_do_dia, alerta_saldo_semanal
+from src.models.trainer import Trainer
+from src.ui.menu import (
+from src.analysis.agi_core import rodar_agi_controlador
+from src.analysis.stats import _extrair_lista_sorteios
+from src.analysis.memoria import registrar_jogos_memoria
+from src.analysis.memoria import registrar_jogos_memoria
+from src.analysis.memoria import registrar_jogos_memoria
+from src.analysis.memoria import registrar_jogos_memoria
+from src.analysis.stats import exibir_mapa_calor_todos_reis
+from src.analysis.stats import exibir_mapa_calor_pontos_reis
+from src.analysis.stats import exibir_monitor_r14_fora
+from src.analysis.auditor_supremo import gerar_jogos_suplemacia
+from src.analysis.auditor_supremo import exibir_suplemacia_ia
+from datetime import datetime
+import pandas as pd
+import sqlite3
+from datetime import datetime
+import os as _os37
+from src.ml_models import LotofacilML
+from src.analysis.fechamento import rodar_fechamento_interativo
+import webbrowser, os
+import webbrowser, os
+import webbrowser, os
+import webbrowser, os
+from src.analysis.stats import gerar_html_repeticoes_anterior
+import webbrowser, os
+=== iniciar.bat ===
+@echo off
+title Lotofácil Pro — Menu Principal
+wsl.exe -d kali-linux -- bash -c "source ~/lotofacil_env/bin/activate && cd /mnt/c/Users/nome_do_usuario/Desktop/vitoria-loto && python3 main.py; exec bash"
