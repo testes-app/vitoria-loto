@@ -1069,11 +1069,11 @@ def exibir_resumo_ciclos_completo(df: pd.DataFrame, dados_hall: dict, label: str
     data = full_data.get(e_key, {})
 
     print(f"\n{Fore.CYAN}╔{'═'*72}╗")
-    print(f"║ 📊 RESUMO GERAL DE CICLOS INTERNOS — OS REIS DE {label:<10}       ║")
+    print(f"║{('RESUMO GERAL DE CICLOS INTERNOS — OS REIS DE ' + label).center(72)}║")
     print(f"╚{'═'*72}╝{Style.RESET_ALL}")
     
-    print(f"\n  {'REI':<15} │ {'INÍCIO':<6} │ {'CONC':<4} │ {'FALTA':<4} │ {'DEZENAS PENDENTES'}")
-    print(f"  {'─'*15}─┼─{'─'*6}─┼─{'─'*4}─┼─{'─'*4}─┼─{'─'*30}")
+    print(f"\n  {'REI':<18} │ {'INÍCIO':<6} │ {'CONC':<4} │ {'FALTA':<5} │ {'DEZENAS PENDENTES'}")
+    print(f"  {'─'*18}─┼─{'─'*6}─┼─{'─'*4}─┼─{'─'*5}─┼─{'─'*30}")
 
     for k in ["15", "14", "13", "12", "11"]:
         if k not in data: continue
@@ -1085,7 +1085,7 @@ def exibir_resumo_ciclos_completo(df: pd.DataFrame, dados_hall: dict, label: str
         dz_pendentes = " ".join(f"{d:02d}" for d in res["faltam"])
         if not dz_pendentes: dz_pendentes = f"{Fore.GREEN}CICLO COMPLETO ✅{Style.RESET_ALL}"
         
-        print(f"  {res['titulo']:15} │ {res['inicio']:<6} │ {res['concursos']:4d} │ {cor_falta}{n_faltam:02d}   {Style.RESET_ALL} │ {dz_pendentes}")
+        print(f"  {res['titulo']:18} │ {res['inicio']:<6} │ {res['concursos']:4d} │ {cor_falta}{n_faltam:02d}   {Style.RESET_ALL} │ {dz_pendentes}")
 
     print(f"\n  {Fore.YELLOW}Legenda: INÍCIO = Concurso que começou | CONC = Sorteios passados | FALTA = Qtd dezenas pendentes{Style.RESET_ALL}")
     print(f"  {Fore.CYAN}{'═'*74}{Style.RESET_ALL}")
