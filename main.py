@@ -46,12 +46,13 @@ from src.ui.menu import (
     limpar, menu_principal, pausar, pedir_numero, pedir_string, cabecalho
 )
 from src.analysis.agi_core import rodar_agi_controlador
+from atualizar_hall import atualizar_hall_stats
 
 def exibir_hall_fama(dados, label, df=None):
     """Exibe o visual elegante do Hall da Fama para qualquer elite com status de ciclo."""
     from src.analysis.stats import _extrair_lista_sorteios
     print(f"\n{Fore.CYAN}╔{'═'*62}╗")
-    print(f"║      🏆 HALL DA FAMA {label:7}: RECORDISTAS DE ELITE         ║")
+    print(f"║{('HALL DA FAMA ' + label + ' : RECORDISTAS DE ELITE').center(62)}║")
     print(f"╚{'═'*62}╝{Style.RESET_ALL}\n")
     
     lista_sorteios = _extrair_lista_sorteios(df) if df is not None else []
@@ -108,6 +109,7 @@ def main():
     limpar()
     cabecalho()
     inicializar()
+    atualizar_hall_stats(Path(__file__).parent)
 
     trainer = Trainer()
     status = trainer.carregar_modelos()
@@ -568,6 +570,7 @@ def main():
         elif opcao == "10":
             print(f"\n  {Fore.CYAN}Atualizando dados...{Style.RESET_ALL}")
             n = atualizar_dados(verbose=True)
+            atualizar_hall_stats(Path(__file__).parent)
             print(f"  {Fore.GREEN}✅ {n} novos sorteios.{Style.RESET_ALL}" if n > 0
                   else f"  {Fore.YELLOW}Dados já atualizados.{Style.RESET_ALL}")
 

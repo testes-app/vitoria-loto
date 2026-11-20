@@ -490,7 +490,7 @@ def exibir_mapa_calor_todos_reis(df: pd.DataFrame, dados_halls: dict, ultimos_n:
     # Largura total para 5 colunas de reis por bloco
     width = 138
     print(f"\n{Fore.WHITE}┌{'─'*width}┐")
-    titulo = f"📊 PAINEL DE PERFORMANCE DOS REIS — ÚLTIMOS {ultimos_n} SORTEIOS (ELITE)"
+    titulo = f"PAINEL DE PERFORMANCE DOS REIS — ÚLTIMOS {ultimos_n} SORTEIOS (ELITE)"
     print(f"│ {titulo.center(width - 2)} │")
     print(f"└{'─'*width}┘{Style.RESET_ALL}")
 
@@ -501,10 +501,10 @@ def exibir_mapa_calor_todos_reis(df: pd.DataFrame, dados_halls: dict, ultimos_n:
     for e in ["17", "18", "19", "20"]:
         cor = CORES[e]
         label = f"{e} DEZENAS"
-        h1 += f"{cor}{label:^31}{Style.RESET_ALL} │"
+        h1 += f"{cor}{label:^35}{Style.RESET_ALL}│"
         for k in ["15", "14", "13", "12", "11"]:
-            h2 += f" {cor}R{k:<2}{Style.RESET_ALL}   "
-        h2 = h2[:-2] + "│"
+            h2 += f"{cor}{('R' + k):^7}{Style.RESET_ALL}"
+        h2 += "│"
     
     print(h1)
     print(h2)
@@ -541,9 +541,9 @@ def exibir_mapa_calor_todos_reis(df: pd.DataFrame, dados_halls: dict, ultimos_n:
                         
                         bloco_dz += f" {style}{pts:02d}pts{Style.RESET_ALL} "
                     else:
-                        bloco_dz += f" {'--pts':^7}"
+                        bloco_dz += f" {'--pts'} "
             else:
-                bloco_dz = " " * 31
+                bloco_dz = " " * 35
             secoes.append(bloco_dz + "│")
 
         prefixo = f"{Fore.RED}✗ {Style.RESET_ALL}" if not any(flags_vitoria) else "  "
@@ -1206,17 +1206,17 @@ def exibir_mapa_calor_pontos_reis(df: pd.DataFrame, dados_halls: dict):
     CORES = {"17": Fore.CYAN, "18": Fore.GREEN, "19": Fore.YELLOW, "20": Fore.LIGHTRED_EX}
     width = 138
     print(f"\n{Fore.WHITE}┌{'─'*width}┐")
-    print(f"│ {'📊 PAINEL DE PERFORMANCE DOS REIS — ÚLTIMOS 30 SORTEIOS (ELITE)'.center(width - 2)} │")
+    print(f"│ {'PAINEL DE PERFORMANCE DOS REIS — ÚLTIMOS 30 SORTEIOS (ELITE)'.center(width - 2)} │")
     print(f"└{'─'*width}┘{Style.RESET_ALL}")
 
     # Cabeçalho
     h1 = f"          │"
     h2 = f"  CONC.   │"
     for e in ["17", "18", "19", "20"]:
-        h1 += f"{CORES[e]}{' ' * 10}{e} DEZENAS{' ' * 12}{Style.RESET_ALL}│"
+        h1 += f"{CORES[e]}{(e + ' DEZENAS').center(35)}{Style.RESET_ALL}│"
         for k in ["15", "14", "13", "12", "11"]:
-            h2 += f" {CORES[e]}R{k}{Style.RESET_ALL}    "
-        h2 = h2.rstrip() + " │"
+            h2 += f"  {CORES[e]}R{k}{Style.RESET_ALL}  "
+        h2 += "│"
     
     print(h1)
     print(h2)
