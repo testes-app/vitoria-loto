@@ -563,6 +563,44 @@ def main():
             exibir_suplemacia_ia(df, Path(__file__).parent)
             pausar()
 
+        elif opcao == "105":
+            import io, contextlib
+            from atraso_reis import parsear, analisar, mostrar
+            halls = {}
+            for elite, arq in {"17": "hall_of_fame.json", "18": "hall_of_fame_18.json", "19": "hall_of_fame_19.json", "20": "hall_of_fame_20.json"}.items():
+                p = Path(__file__).parent / "data" / arq
+                if p.exists(): halls[elite] = json.loads(p.read_text(encoding="utf-8"))
+            linhas = []
+            if halls:
+                from src.analysis import stats
+                for nome in ("exibir_mapa_calor_todos_reis", "exibir_mapa_calor_pontos_reis"):
+                    fn = getattr(stats, nome, None)
+                    if not fn:
+                        continue
+                    buf = io.StringIO()
+                    try:
+                        with contextlib.redirect_stdout(buf):
+                            fn(df, halls)
+                    except Exception:
+                        pass
+                    linhas = parsear(buf.getvalue())
+                    if linhas:
+                        break
+            if not linhas:
+                print(f"  {Fore.RED}Nao consegui ler os dados do painel dos Reis.{Style.RESET_ALL}")
+            else:
+                try:
+                    minimo = int(input("  Criterio minimo de pontos [13]: ").strip() or 13)
+                except ValueError:
+                    minimo = 13
+                mostrar(analisar(linhas, minimo), linhas, minimo)
+            pausar()
+
+        elif opcao == "104":
+            from src.analysis.backtest import exibir_backtest
+            exibir_backtest(df, Path(__file__).parent)
+            pausar()
+
         elif opcao == "0":
             print(f"\n  {Fore.CYAN}Até logo! Boa sorte! 🍀{Style.RESET_ALL}")
             break

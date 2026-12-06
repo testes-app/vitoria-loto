@@ -20,7 +20,7 @@
       23,
       25
     ],
-    "stats": "15pt: 5x | 14pt: 3x | 13pt: 81x | 12pt: 366x | 11pt: 1053x"
+    "stats": "15pt: 5x | 14pt: 3x | 13pt: 81x | 12pt: 368x | 11pt: 1056x"
   },
   "14": {
     "titulo": "REI DOS 14",
@@ -43,7 +43,7 @@
       24,
       25
     ],
-    "stats": "15pt: 0x | 14pt: 22x | 13pt: 76x | 12pt: 398x | 11pt: 985x"
+    "stats": "15pt: 0x | 14pt: 22x | 13pt: 77x | 12pt: 399x | 11pt: 987x"
   },
   "13": {
     "titulo": "REI DOS 13",
@@ -66,7 +66,7 @@
       24,
       25
     ],
-    "stats": "15pt: 0x | 14pt: 6x | 13pt: 126x | 12pt: 435x | 11pt: 1039x"
+    "stats": "15pt: 0x | 14pt: 6x | 13pt: 126x | 12pt: 436x | 11pt: 1042x"
   },
   "12": {
     "titulo": "REI DOS 12",
@@ -89,7 +89,7 @@
       24,
       25
     ],
-    "stats": "15pt: 0x | 14pt: 8x | 13pt: 66x | 12pt: 509x | 11pt: 1002x"
+    "stats": "15pt: 0x | 14pt: 8x | 13pt: 66x | 12pt: 509x | 11pt: 1009x"
   },
   "11": {
     "titulo": "REI DOS 11",
@@ -112,6 +112,6 @@
       24,
       25
     ],
-    "stats": "15pt: 0x | 14pt: 7x | 13pt: 76x | 12pt: 448x | 11pt: 1166x"
+    "stats": "15pt: 0x | 14pt: 7x | 13pt: 76x | 12pt: 450x | 11pt: 1167x"
   }
 }
