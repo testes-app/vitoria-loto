@@ -115,7 +115,6 @@ def menu_principal():
   91. 🎲 GERAR JOGOS — SUPREMACIA IA (Top 19)
   100. 🚀 PROJETO AGI NRO 1 — O CONTROLADOR (Auto-Pilot Master)
   101. 🔮 AUDITOR EVOLUTIVO — O PRÓXIMO NÍVEL (Passo a Passo)
-  102. 🔄 Monitor de Ciclo Interno (Reis 19)
   103. 📊 MONITOR CICLO R14 (FORA) — ALVO 15 PTS
   104. 🧪 BACKTEST WALK-FORWARD (testa estratégias contra o acaso)
   105. 🧪 RANKING DE ATRASO DOS REIS (quem está mais atrasado)
