@@ -68,7 +68,7 @@ def menu_principal():
  80. 🌡️ MAPA CALOR UNIFICADO — Todos os Reis (17-20)
  81. 📡 RADAR UNIFICADO — Atraso/Jejum de Todos os Reis
  82. 🔭 MONITOR DE CICLOS UNIFICADO — Todos os Elites
- 85. 📐 FECHAMENTO MATEMÁTICO (11 pts garantidos)
+ 85. 📐 FECHAMENTO MATEMÁTICO (cobertura ate ~95%)
 
 {Fore.YELLOW}  ── ELITE 17 — RECORDISTAS HISTÓRICOS ───────────{Style.RESET_ALL}
  46. 👑 Hall da Fama (Os Reis da Lotofácil - 17)
@@ -110,7 +110,6 @@ def menu_principal():
  45. 🔄 Repetições do sorteio anterior (diagrama)
 
  {Fore.CYAN}  ── CONFIGURAÇÕES E UTILITÁRIOS ──────────────────{Style.RESET_ALL}
-  80. 🗺️ Mapa de Calor Unificado (Todos os Reis)
   86. 🔥 Mapa de Calor por Pontos (Últimos 30)
   90. 🧠 SUPER FILTRO IA SUPREMO (Auditor + Térmico)
   91. 🎲 GERAR JOGOS — SUPREMACIA IA (Top 19)
