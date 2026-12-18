@@ -22,6 +22,7 @@ from src.data.loader import carregar_csv, carregar_excel
 from src.analysis.stats import (
     conferir_jogos, conferir_jogo_manual,
     frequencia_geral, analise_atraso, parceiros_numero,
+    parceiros_grupo, calcular_atrasos,
     padroes_dia_semana, pares_frequentes, trios_frequentes,
     analise_sequencias, repeticao_anterior, distribuicao_quadrante,
     exibir_jogos, radar_atraso_reis, listar_intervalos_reis, exibir_mapa_calor_reis, 
@@ -589,6 +590,49 @@ def main():
         elif opcao == "104":
             from src.analysis.backtest import exibir_backtest
             exibir_backtest(df, Path(__file__).parent)
+            pausar()
+
+        elif opcao == "106":
+            import re
+            entrada = pedir_string(
+                "  Digite as dezenas (ex: 13 16 21 23) ou 'A' para usar as atrasadas: "
+            )
+            if entrada.upper() == "A":
+                atrasos = calcular_atrasos(df)
+                atraso_min_str = pedir_string("  Atraso mínimo em sorteios (Enter = 2): ")
+                try:
+                    atraso_min = int(atraso_min_str) if atraso_min_str else 2
+                except ValueError:
+                    print(f"  {Fore.RED}❌ Valor inválido.{Style.RESET_ALL}")
+                    pausar()
+                    continue
+                nums = sorted(n for n, a in atrasos.items() if a >= atraso_min)
+                if not nums:
+                    print(f"  {Fore.YELLOW}⚠️  Nenhuma dezena com atraso >= {atraso_min} sorteios.{Style.RESET_ALL}")
+                    pausar()
+                    continue
+                print(f"  {Fore.CYAN}Selecionadas (atraso >= {atraso_min}): "
+                      f"{', '.join(f'{n:02d}' for n in nums)}{Style.RESET_ALL}")
+            else:
+                try:
+                    nums = [int(x) for x in re.split(r"[\s,;]+", entrada.strip()) if x]
+                except ValueError:
+                    print(f"  {Fore.RED}❌ Entrada inválida. Use apenas números de 1 a 25.{Style.RESET_ALL}")
+                    pausar()
+                    continue
+
+            top_str = pedir_string("  Quantas dezenas mostrar? (Enter = todas): ")
+            if not top_str:
+                top_n = None
+            else:
+                try:
+                    top_n = int(top_str)
+                    if top_n <= 0:
+                        top_n = None
+                except ValueError:
+                    top_n = None
+
+            parceiros_grupo(df, nums, top_n=top_n)
             pausar()
 
         elif opcao == "0":

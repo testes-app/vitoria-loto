@@ -84,6 +84,83 @@ def parceiros_numero(df: pd.DataFrame, numero: int):
         print(f"  Nº {num:02d}: {cnt:4d}x ({pct:.1f}%)")
 
 
+def calcular_atrasos(df: pd.DataFrame) -> dict[int, int]:
+    """Retorna {dezena: atraso_em_sorteios} usando a mesma lógica da opção 2."""
+    sorteios = _extrair_lista_sorteios(df)
+    atrasos = {}
+    for num in NUMEROS:
+        a = 0
+        for s in reversed(sorteios):
+            if num in s:
+                break
+            a += 1
+        atrasos[num] = a
+    return atrasos
+
+
+# ─────────────────────────────────────────────
+# 3b. Parceiros de um grupo de números
+# ─────────────────────────────────────────────
+def parceiros_grupo(df: pd.DataFrame, numeros: list[int], top_n: int | None = None):
+    import math
+
+    grupo = sorted({int(n) for n in numeros if 1 <= int(n) <= 25})
+    if not grupo:
+        print(f"  {Fore.RED}❌ Nenhuma dezena válida informada (use valores de 1 a 25).{Style.RESET_ALL}")
+        return
+    if len(grupo) >= 15:
+        print(f"  {Fore.RED}❌ Informe menos de 15 dezenas para analisar parceiros.{Style.RESET_ALL}")
+        return
+
+    sorteios = _extrair_lista_sorteios(df)
+    total_sorteios = len(sorteios)
+    grupo_set = set(grupo)
+    k = len(grupo)
+
+    juntos = [s for s in sorteios if grupo_set.issubset(s)]
+    tot = len(juntos)
+
+    grupo_str = ", ".join(f"{n:02d}" for n in grupo)
+    prob_grupo = math.comb(25 - k, 15 - k) / math.comb(25, 15)
+    esp_grupo = total_sorteios * prob_grupo
+
+    print(f"\n{Fore.CYAN}{'─'*56}")
+    print(f"  👥 PARCEIROS DO GRUPO [{grupo_str}] ({k} dezenas)")
+    print(f"{'─'*56}{Style.RESET_ALL}")
+    print(f"  Saíram juntos: {Fore.YELLOW}{tot}/{total_sorteios}{Style.RESET_ALL} "
+          f"({tot / total_sorteios * 100:.2f}%)  "
+          f"| Esperado ao acaso: {esp_grupo:.1f} ({prob_grupo * 100:.2f}%)")
+
+    if tot == 0:
+        print(f"\n  {Fore.YELLOW}⚠️  Essas {k} dezenas nunca saíram juntas no histórico.{Style.RESET_ALL}")
+        return
+
+    if tot < 50:
+        print(f"  {Fore.YELLOW}⚠️  Amostra pequena ({tot} concursos) — porcentagens variam bastante.{Style.RESET_ALL}")
+
+    esp_pct = (15 - k) / (25 - k) * 100
+    esp_cnt = tot * (15 - k) / (25 - k)
+    print(f"  Esperado por dezena restante: {esp_cnt:.1f}x ({esp_pct:.2f}%)\n")
+
+    parceiros = Counter()
+    for s in juntos:
+        for n in s:
+            if n not in grupo_set:
+                parceiros[n] += 1
+
+    # Garantir que mesmo dezenas com 0 aparições apareçam se exibir todas
+    for n in NUMEROS:
+        if n not in grupo_set and n not in parceiros:
+            parceiros[n] = 0
+
+    ranking = parceiros.most_common(top_n) if top_n else parceiros.most_common()
+    for pos, (num, cnt) in enumerate(ranking, 1):
+        pct = cnt / tot * 100
+        diff = pct - esp_pct
+        cor = Fore.GREEN if diff > 0 else (Fore.RED if diff < 0 else Fore.WHITE)
+        print(f"  {pos:2d}. Nº {num:02d}: {cnt:4d}x ({pct:5.2f}%)  {cor}{diff:+5.2f} pp{Style.RESET_ALL}")
+
+
 # ─────────────────────────────────────────────
 # 4. Padrões por dia da semana
 # ─────────────────────────────────────────────
