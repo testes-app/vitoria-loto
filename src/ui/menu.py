@@ -40,15 +40,6 @@ def menu_principal():
  12. 🗃️  Status do banco de dados
  40. 📜 Ver Histórico de Sorteios
 
-{Fore.YELLOW}  ── MACHINE LEARNING ────────────────────────────{Style.RESET_ALL}
- 13. 🤖 Treinar Ensemble (RF + XGB + LGB)
- 14. 🧠 Treinar LSTM (Rede Neural)
- 15. 🚀 Treinar TODOS os modelos
- 16. 🎲 Gerar jogos — Ensemble
- 17. 🎲 Gerar jogos — LSTM
- 18. 🧬 Gerar jogos — Algoritmo Genético
- 19. 🏆 Super Combo (IA + Genético + Turbo)
-
 {Fore.YELLOW}  ── MOTOR TURBO (BITWISE) ───────────────────────{Style.RESET_ALL}
  21. ⚡ Score Master (17 dezenas)
  22. 📈 Índice Preditivo (Motor Turbo)
@@ -62,13 +53,6 @@ def menu_principal():
  29. 🌐 Conferir resultado (Automático)
  30. 🧠 Ver jogos salvos (Memória)
  31. 🧹 Limpar Memória (Zerar tudo)
-
-{Fore.MAGENTA}  ── INTELIGÊNCIA UNIFICADA — O VEREDITO ────────{Style.RESET_ALL}
- 60. 🏛️ Auditor Supremo (Cérebro Unificado)
- 80. 🌡️ MAPA CALOR UNIFICADO — Todos os Reis (17-20)
- 81. 📡 RADAR UNIFICADO — Atraso/Jejum de Todos os Reis
- 82. 🔭 MONITOR DE CICLOS UNIFICADO — Todos os Elites
- 85. 📐 FECHAMENTO MATEMÁTICO (cobertura ate ~95%)
 
 {Fore.YELLOW}  ── ELITE 17 — RECORDISTAS HISTÓRICOS ───────────{Style.RESET_ALL}
  46. 👑 Hall da Fama (Os Reis da Lotofácil - 17)

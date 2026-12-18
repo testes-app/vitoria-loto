@@ -509,16 +509,6 @@ def main():
                 print(f"  {Fore.RED}❌ Arquivo de 20 DZ não encontrado.{Style.RESET_ALL}")
             pausar()
 
-        elif opcao == "80":
-            from src.analysis.stats import exibir_mapa_calor_todos_reis
-            halls = {}
-            for elite, arq in {"17": "hall_of_fame.json", "18": "hall_of_fame_18.json", "19": "hall_of_fame_19.json", "20": "hall_of_fame_20.json"}.items():
-                p = Path(__file__).parent / "data" / arq
-                if p.exists(): halls[elite] = json.loads(p.read_text(encoding="utf-8"))
-            if halls: exibir_mapa_calor_todos_reis(df, halls)
-            else: print(f"  {Fore.RED}❌ Nenhum dado de Hall of Fame encontrado.{Style.RESET_ALL}")
-            pausar()
-
         elif opcao == "86":
             from src.analysis.stats import exibir_mapa_calor_pontos_reis
             halls = {}
@@ -611,52 +601,6 @@ def main():
             atualizar_hall_stats(Path(__file__).parent)
             print(f"  {Fore.GREEN}✅ {n} novos sorteios.{Style.RESET_ALL}" if n > 0
                   else f"  {Fore.YELLOW}Dados já atualizados.{Style.RESET_ALL}")
-
-        elif opcao == "60":
-            rodar_auditoria_suprema(df, Path(__file__).parent)
-            pausar()
-
-        elif opcao == "81":
-            base_dir = Path(__file__).parent
-            dados_halls = {}
-            mapa_arquivos = {
-                "17": "hall_of_fame.json",
-                "18": "hall_of_fame_18.json",
-                "19": "hall_of_fame_19.json",
-                "20": "hall_of_fame_20.json"
-            }
-            for elite, arq in mapa_arquivos.items():
-                p = base_dir / "data" / arq
-                if p.exists():
-                    with open(p, "r", encoding="utf-8") as f:
-                        dados_halls[elite] = json.load(f)
-            
-            if not dados_halls:
-                print(f"  {Fore.RED}❌ Nenhum arquivo de Hall da Fama encontrado!{Style.RESET_ALL}")
-            else:
-                exibir_radar_unificado_reis(df, dados_halls)
-            pausar()
-
-        elif opcao == "82":
-            base_dir = Path(__file__).parent
-            dados_halls = {}
-            mapa_arquivos = {
-                "17": "hall_of_fame.json",
-                "18": "hall_of_fame_18.json",
-                "19": "hall_of_fame_19.json",
-                "20": "hall_of_fame_20.json"
-            }
-            for elite, arq in mapa_arquivos.items():
-                p = base_dir / "data" / arq
-                if p.exists():
-                    with open(p, "r", encoding="utf-8") as f:
-                        dados_halls[elite] = json.load(f)
-            
-            if not dados_halls:
-                print(f"  {Fore.RED}❌ Nenhum arquivo de Hall da Fama encontrado!{Style.RESET_ALL}")
-            else:
-                exibir_resumo_ciclos_unificado(df, dados_halls)
-            pausar()
 
         elif opcao == "11":
             caminho = pedir_string("  Caminho do arquivo (CSV ou Excel): ")
@@ -972,17 +916,6 @@ def main():
                         nums = "  ".join(f"{n:02d}" for n in r['jogo'])
                         print(f"  Jogo {i}: {nums}  │  score: {r['score']:.4f}")
 
-        # ── FECHAMENTO MATEMÁTICO ─────────────────────
-        elif opcao == "85":
-            ranking = getattr(trainer, "_ultimo_ranking_preditivo", None)
-            if not ranking:
-                ranking = carregar_ranking_do_csv(df)
-                if ranking:
-                    trainer._ultimo_ranking_preditivo = ranking
-            from src.analysis.fechamento import rodar_fechamento_interativo
-            jogos = rodar_fechamento_interativo(df, ranking)
-            if jogos:
-                trainer._ultimos_jogos = jogos
         elif opcao == "41":
             import webbrowser, os
             f = os.path.abspath("analises/frequencia_geral.html")
