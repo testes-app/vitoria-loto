@@ -295,13 +295,25 @@ def renderizar_html(d: dict) -> str:
     dest_depois: dict[int, tuple[str, str]] = {}
     for n in NUMEROS:
         if n in sairam_faltantes_set:
-            dest_depois[n] = ("fechou-bola", f"a{d['atraso_antes'][n]}")
+            dest_depois[n] = ("fechou-bola", f"a{d['atraso_antes'][n]}→0")
         elif n in faltam_depois_set:
-            dest_depois[n] = ("faltando", f"a{d['atraso_depois'][n]}")
+            dest_depois[n] = ("faltando", f"a{d['atraso_antes'][n]}→{d['atraso_depois'][n]}")
         elif n in sorteio_set:
             dest_depois[n] = ("sorteada-rep", "")
         else:
             dest_depois[n] = ("ja-saiu", "")
+
+    # Grade das 10 que NÃO vieram no concurso atual (próximas atrasadas)
+    nao_vieram_atual = sorted(n for n in NUMEROS if n not in sorteio_set)
+    nao_vieram_por_atraso = sorted(nao_vieram_atual, key=lambda n: (-d["atraso_depois"][n], n))
+    dest_nao_vieram: dict[int, tuple[str, str]] = {}
+    for n in NUMEROS:
+        if n not in sorteio_set:
+            at_d = d["atraso_depois"][n]
+            cls_aus = "ausente-multi" if at_d >= 2 else "ausente"
+            dest_nao_vieram[n] = (cls_aus, f"a{at_d}")
+        else:
+            dest_nao_vieram[n] = ("saiu-apagada", "")
 
     # Linhas de atrasadas que saíram / continuaram fora
     def _linhas_atrasadas(itens: list[dict], tipo: str) -> str:
@@ -397,7 +409,7 @@ def renderizar_html(d: dict) -> str:
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     line-height: 1.45;
   }}
-  .container {{ max-width: 1120px; margin: 0 auto; }}
+  .container {{ max-width: 1200px; margin: 0 auto; }}
   header {{
     display: flex;
     flex-wrap: wrap;
@@ -458,6 +470,11 @@ def renderizar_html(d: dict) -> str:
     grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
     gap: 18px;
   }}
+  .three-col {{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 18px;
+  }}
 
   .chips {{ display: flex; flex-wrap: wrap; gap: 6px; }}
   .chip {{
@@ -498,6 +515,9 @@ def renderizar_html(d: dict) -> str:
   .bola.sorteada-rep {{ background: #7c3aed; color: #fff; border-color: #c4b5fd; }}
   .bola.faltando {{ background: #f8fafc; color: #0f172a; border-color: var(--amber); }}
   .bola.fechou-bola {{ background: var(--green); color: #052e16; border-color: #bbf7d0; }}
+  .bola.ausente {{ background: rgba(239, 68, 68, .28); color: #fee2e2; border-color: var(--red); }}
+  .bola.ausente-multi {{ background: var(--red); color: #fff; border-color: #fecaca; }}
+  .bola.saiu-apagada {{ background: #1e293b; color: #64748b; border-color: #334155; }}
   .badge {{
     position: absolute;
     bottom: -4px;
@@ -506,9 +526,10 @@ def renderizar_html(d: dict) -> str:
     color: #e2e8f0;
     border: 1px solid var(--border);
     border-radius: 8px;
-    font-size: .62rem;
+    font-size: .58rem;
     padding: 0 4px;
     line-height: 1.3;
+    white-space: nowrap;
   }}
   .legenda {{ display: flex; flex-wrap: wrap; gap: 12px; font-size: .78rem; color: var(--muted); margin-top: 10px; }}
   .leg-dot {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }}
@@ -601,19 +622,24 @@ def renderizar_html(d: dict) -> str:
   </section>
 
   <section class="card">
-    <h2>🔄 Ciclo {d['ciclo_num']} — ANTES × DEPOIS</h2>
-    <div class="two-col">
+    <h2>🔄 Ciclo {d['ciclo_num']} — ANTES × DEPOIS × 10 que NÃO vieram</h2>
+    <div class="three-col">
       <div>
         <div class="sub"><strong>ANTES</strong> do concurso {d['concurso']} ({d['ciclo_qtd_antes']} concurso(s) no ciclo)</div>
         {_grade_bolas_html(dest_antes)}
-        <div class="sub">Faltavam ({len(d['faltavam_antes'])}): <strong>{_fmt_lista(d['faltavam_antes'])}</strong></div>
+        <div class="sub">{'Faltava (1): ' if len(d['faltavam_antes']) == 1 else f"Faltavam ({len(d['faltavam_antes'])}): "}<strong>{_fmt_lista(d['faltavam_antes'])}</strong></div>
       </div>
       <div>
         <div class="sub"><strong>DEPOIS</strong> do concurso {d['concurso']} ({d['ciclo_qtd_depois']} concurso(s) no ciclo)</div>
         {_grade_bolas_html(dest_depois)}
         <div class="sub">
-          {'<strong style="color:#86efac">Ciclo fechado!</strong> Próximo concurso (' + str(d['concurso'] + 1) + ') abre o Ciclo ' + str(d['ciclo_num'] + 1) + '.' if d['fechou_agora'] else 'Ainda faltam (' + str(len(d['faltam_depois'])) + '): <strong style="color:#fcd34d">' + _fmt_lista(d['faltam_depois']) + '</strong>'}
+          {'<strong style="color:#86efac">Ciclo fechado!</strong> Próximo concurso (' + str(d['concurso'] + 1) + ') abre o Ciclo ' + str(d['ciclo_num'] + 1) + '.' if d['fechou_agora'] else ('Ainda falta (1): ' if len(d['faltam_depois']) == 1 else 'Ainda faltam (' + str(len(d['faltam_depois'])) + '): ') + '<strong style="color:#fcd34d">' + _fmt_lista(d['faltam_depois']) + '</strong>'}
         </div>
+      </div>
+      <div>
+        <div class="sub"><strong>10 QUE NÃO VIERAM</strong> no {d['concurso']} (próximo: {d['concurso'] + 1})</div>
+        {_grade_bolas_html(dest_nao_vieram)}
+        <div class="sub">Por atraso: <strong style="color:#fca5a5">{' '.join(f'{n:02d}(a{d["atraso_depois"][n]})' for n in nao_vieram_por_atraso)}</strong></div>
       </div>
     </div>
     <div class="legenda">
@@ -621,7 +647,9 @@ def renderizar_html(d: dict) -> str:
       <span><i class="leg-dot" style="background:#7c3aed"></i>Repetiu neste sorteio</span>
       <span><i class="leg-dot" style="background:#f8fafc;border:1px solid #f59e0b"></i>Faltando no ciclo</span>
       <span><i class="leg-dot" style="background:#22c55e"></i>Faltava e saiu agora</span>
-      <span><i class="leg-dot" style="background:#0f172a;border:1px solid #475569"></i>aN = atraso em sorteios</span>
+      <span><i class="leg-dot" style="background:rgba(239,68,68,.5);border:1px solid #ef4444"></i>Não veio (1 sorteio)</span>
+      <span><i class="leg-dot" style="background:#ef4444"></i>Não veio (2+ sorteios)</span>
+      <span><i class="leg-dot" style="background:#0f172a;border:1px solid #475569"></i>aN = atraso (→0 zerou)</span>
     </div>
   </section>
 
