@@ -135,3 +135,7 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
     - Ciclo **`816`** (atual em `17/12/2026`, início `3855`): no **3º sorteio**, faltando apenas **`13`**.
     - Fechamento quando faltava `1` dezena (qualquer altura): **`540/926` (`58,32%`)**.
     - Caso exato de hoje (3º sorteio faltando `1` dezena): fechou no 4º sorteio em **`188/313` (`60,06%`)** e não fechou em `125/313` (`39,94%`).
+- **Backtest de "dezenas quentes da semana" (`Seg → Dom`, base completa até `17/12/2026`):**
+  - Após os **4 primeiros sorteios da semana (`313` semanas):** média de **`3,33`** bolas em `4/4` (teórico `3,24`). Taxa de saída no **5º sorteio**: `4/4 = 59,92% (625/1.043)`, `3/4 = 60,81%`, `2/4 = 59,95%`, `1/4 = 58,55%`, `0/4 = 59,07%` — tudo cravado em `60%`.
+  - Após os **5 primeiros sorteios (`253` semanas):** `5/5 = 56,19% (286/509)`, `4/5 = 60,17%`, `3/5 = 60,39%`, `2/5 = 59,48%`, `1/5 = 62,73%`, `0/5 = 63,64%` (variação amostral normal).
+  - **Líderes da semana fechada (`6` sorteios) na semana seguinte:** `61,49% (2.033/3.306)` vs. `59,81% (15.697/26.244)` das demais — sem vantagem sólida fora da amostra.
