@@ -635,6 +635,34 @@ def main():
             parceiros_grupo(df, nums, top_n=top_n)
             pausar()
 
+        elif opcao == "107":
+            import re
+            from src.analysis.relatorio_ciclo_atrasos import (
+                analisar_concurso, exibir_resumo_terminal, salvar_relatorio_html,
+            )
+            ultimo_conc = int(df["concurso"].max())
+            entrada = pedir_string(
+                f"  Concurso (Enter = {ultimo_conc}, ou 'S' para simular 15 dezenas): "
+            ).strip()
+            try:
+                if entrada.upper() == "S":
+                    txt_dz = pedir_string("  Digite as 15 dezenas simuladas (espaço ou vírgula): ")
+                    nums_sim = [int(x) for x in re.split(r"[\s,;]+", txt_dz.strip()) if x]
+                    dados = analisar_concurso(df, sorteio_simulado=nums_sim)
+                elif not entrada:
+                    dados = analisar_concurso(df, concurso=None)
+                else:
+                    dados = analisar_concurso(df, concurso=int(entrada))
+            except ValueError as e:
+                print(f"  {Fore.RED}❌ {e}{Style.RESET_ALL}")
+                pausar()
+                continue
+
+            exibir_resumo_terminal(dados)
+            caminho_html = salvar_relatorio_html(dados, abrir=True)
+            print(f"\n  {Fore.GREEN}📄 HTML salvo e aberto no navegador: {caminho_html}{Style.RESET_ALL}")
+            pausar()
+
         elif opcao == "0":
             print(f"\n  {Fore.CYAN}Até logo! Boa sorte! 🍀{Style.RESET_ALL}")
             break
@@ -645,6 +673,12 @@ def main():
             atualizar_hall_stats(Path(__file__).parent)
             print(f"  {Fore.GREEN}✅ {n} novos sorteios.{Style.RESET_ALL}" if n > 0
                   else f"  {Fore.YELLOW}Dados já atualizados.{Style.RESET_ALL}")
+            from src.analysis.relatorio_ciclo_atrasos import (
+                atualizar_relatorio_ultimo_concurso,
+            )
+            df_atual = carregar_sorteios()
+            if not df_atual.empty:
+                atualizar_relatorio_ultimo_concurso(df_atual, mostrar_resumo=True)
 
         elif opcao == "11":
             caminho = pedir_string("  Caminho do arquivo (CSV ou Excel): ")

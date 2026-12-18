@@ -103,6 +103,7 @@ def menu_principal():
   104. 🧪 BACKTEST WALK-FORWARD (testa estratégias contra o acaso)
   105. 🧪 RANKING DE ATRASO DOS REIS (quem está mais atrasado)
   106. 👥 Parceiros de um grupo (manual ou atrasadas)
+  107. 🔄 Atrasadas e Ciclos (antes/depois + HTML)
 
 {Fore.RED}  0.  🚪 Sair{Style.RESET_ALL}
 """)

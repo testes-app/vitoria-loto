@@ -18,6 +18,7 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
 - `main.py` — loop principal do menu no terminal e despacho das opções (`elif opcao == "..."`).
 - `src/ui/menu.py` — exibição do menu principal (`menu_principal`, `cabecalho`, `limpar`, `pausar`).
 - `src/analysis/stats.py` — análises estatísticas (`analise_atraso`, `parceiros_numero`, `calcular_atrasos`, `parceiros_grupo`, mapas de calor, radares e ciclos).
+- `src/analysis/relatorio_ciclo_atrasos.py` — relatório completo de atrasadas e ciclos **ANTES × RESULTADO × DEPOIS** (`opção 107` e atualização automática pela `opção 10`), gerando HTML em `analises/ciclo_atrasos_<concurso>.html` e `analises/ultimo_ciclo_atrasos.html`.
 - `src/data/database.py` — acesso ao banco SQLite (`carregar_sorteios()`, colunas `concurso`, `data`, `n01`..`n15`).
 - `src/analysis/backtest.py` — backtest walk-forward (`opção 104`).
 - `data/lotofacil.db` — base histórica (em `18/12/2026`: `3.857` concursos únicos, de `29/09/2003` a `17/12/2026`).
@@ -40,6 +41,11 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
 ## Histórico de mudanças (mais recentes primeiro)
 
 ### 2026-12-18
+- **Opção `107` (Atrasadas e Ciclos antes/depois + HTML) e integração automática na opção `10` (pushed em `master`):**
+  - `src/analysis/relatorio_ciclo_atrasos.py` (novo módulo): funções `analisar_concurso`, `exibir_resumo_terminal`, `renderizar_html`, `salvar_relatorio_html` e `atualizar_relatorio_ultimo_concurso`. Suporta último concurso (`Enter`), qualquer concurso histórico, ou simulação de 15 dezenas (`'S'`). Mostra placar `repetidas + ausentes`, atrasadas que saíram vs. continuaram de fora (atraso antes → depois), grade 5×5 visual do ciclo ANTES × DEPOIS, últimos 15 ciclos e distribuição histórica.
+  - `main.py`: handler `elif opcao == "107":` (exibe no terminal e abre o HTML no navegador) e hook na `elif opcao == "10":` para recarregar o banco e atualizar automaticamente `analises/ciclo_atrasos_<ultimo>.html` e `analises/ultimo_ciclo_atrasos.html`.
+  - `src/ui/menu.py`: adicionado item `107. 🔄 Atrasadas e Ciclos (antes/depois + HTML)`.
+  - Validado com `python -m py_compile` e testado em `3854` (fechamento do ciclo `815`), `3855` (início do ciclo `816`), `3857` (ciclo `816` aberto faltando `13`) e simulação de `3858`.
 - **Commit `6a87753` (pushed em `master`):**
   - Adicionada **opção `106` — Parceiros de um grupo (manual ou atrasadas)**.
   - `src/analysis/stats.py`: novas funções `calcular_atrasos(df)` e `parceiros_grupo(df, numeros, top_n=None)`.
