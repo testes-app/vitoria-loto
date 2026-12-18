@@ -59,7 +59,7 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
 
 ## Descobertas e análises (base `3.857` concursos até `17/12/2026`)
 
-- **Integridade do banco:** `3.857` concursos únicos (`1` a `3857`), `0` duplicatas, todas as bolas entre `1` e `25`, `15` distintas por concurso.
+- **Integridade do banco:** `3.857` concursos únicos (`1` a `3857`, de `29/09/2003` a `17/12/2026`), `0` buracos na sequência, `0` duplicatas, todas as bolas entre `1` e `25`, `15` distintas por concurso. Isso cobre `0,12%` das `3.268.760` combinações possíveis de 15 dezenas.
 - **Atraso (opção `2`) e independência:**
   - `13` estava com atraso `3` em `17/12/2026`.
   - Frequência histórica do `13`: `2.352/3.857` (`60,98%`).
@@ -101,6 +101,12 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
     - Máx: **`3x`** (`1` grupo, esp `1,60`): `[02 03 04 06 12 14 15 17 19 20 21 22 24 25]` — concursos `710, 1065, 1131`.
     - Distribuição: `3x: 1 (esp 1,60)`, `2x: 366 (esp 370,62)`, `1x: 57.120 (esp 57.108,92)`, vistos ≥1x: `57.487 (esp 57.481)`.
   - **Conclusão:** para `k = 11, 12, 13, 14`, as frequências máximas e a distribuição inteira batem praticamente cravadas com o esperado ao acaso (Poisson).
+  - **Sobreposição entre os 16 grupos recordistas (`1` de 11dz + `6` de 12dz + `8` de 13dz + `1` de 14dz):**
+    - Interseção exata em **todos os 16**: vazia (`[]`). Nem dentro dos 6 grupos de `12` ou dos 8 de `13` há dezena fixa em todos.
+    - Presentes em pelo menos 1 grupo de **cada um dos 4 tamanhos**: `8` dezenas (`02, 06, 12, 15, 17, 21, 24, 25`).
+    - Mais frequentes nos 16 grupos (esperado ao acaso `8,04/16 = 50,3%`): `15` (`14/16`), `02` (`12/16`), `24` (`12/16`), `05, 14, 21, 23` (`11/16`), `03` (`10/16`). Menos frequentes: `09, 19` (`3/16`), `04, 22` (`4/16`).
+    - Top pares dentro dos 16 grupos: `(02, 15)` `11/16`, `(02, 24)`, `(15, 21)`, `(15, 24)`, `(05, 15)` `10/16` — todos cravados na média histórica de `35,0%` (`34,95%` a `35,44%`).
+    - **Checagem de realidade:** os recordistas de `12` e `13` compartilham `8` concursos (`655, 716, 1118, 1452, 1493, 1844, 2150, 2299`). Correlação entre frequência nos 16 recordistas e frequência histórica geral (`3.857` sorteios): **`r = -0,076`** (zero). Ex.: `15` (`14/16`) saiu `59,97%` no geral; `16` (a bola que menos saiu no geral, `57,30%`) apareceu `9/16`, acima de `20` (`7/16`), `10` (`7/16`) e `11` (`6/16`).
 - **Teste de uniformidade qui-quadrado exato ($\chi^2$, `gl = 24`, correção `24/25`):**
   - Histórico completo (`3.857` sorteios): **`χ² = 55,25` (`p = 0,0003`)**, correlação 1ª vs. 2ª metade (`25` bolas) **`r = +0,472`**.
   - Maiores desvios: `16` (`2.210 / 57,30% / z = -3,42`, abaixo do limiar Bonferroni `|z| > 3,09`), `20` (`2.403 / 62,30% / z = +2,92`), `25` (`2.393 / 62,04% / z = +2,59`), `10` (`2.392 / 62,02% / z = +2,56`), `08` (`2.241 / 58,10% / z = -2,41`).
