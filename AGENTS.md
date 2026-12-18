@@ -42,7 +42,7 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
 
 ### 2026-12-18
 - **Opção `107` (Atrasadas e Ciclos antes/depois + HTML) e integração automática na opção `10` (pushed em `master`):**
-  - `src/analysis/relatorio_ciclo_atrasos.py` (novo módulo): funções `analisar_concurso`, `exibir_resumo_terminal`, `renderizar_html`, `salvar_relatorio_html` e `atualizar_relatorio_ultimo_concurso`. Suporta último concurso (`Enter`), qualquer concurso histórico, ou simulação de 15 dezenas (`'S'`). Mostra placar `repetidas + ausentes`, atrasadas que saíram vs. continuaram de fora (atraso antes → depois), **3 grades 5×5 lado a lado** (`ANTES` × `DEPOIS` × `10 QUE NÃO VIERAM` do concurso atual com atraso para o próximo), selos `aN→0` / `aN→M`, últimos 15 ciclos e distribuição histórica.
+  - `src/analysis/relatorio_ciclo_atrasos.py` (novo módulo): funções `analisar_concurso`, `exibir_resumo_terminal`, `renderizar_html`, `salvar_relatorio_html` e `atualizar_relatorio_ultimo_concurso`. Suporta último concurso (`Enter`), qualquer concurso histórico, ou simulação de 15 dezenas (`'S'`). Mostra placar `repetidas + ausentes`, atrasadas que saíram vs. continuaram de fora (atraso antes → depois), **3 grades 5×5 lado a lado** (`ANTES` × `DEPOIS` × `10 QUE NÃO VIERAM` do concurso atual com atraso para o próximo), selos `aN→0` / `aN→M`, **bloco semanal `Seg → Dom` (calendário Seg–Sex + Dom, sem sábado)** com grade de calor 5×5 e agrupamento por quantidade de saídas na semana, últimos 15 ciclos e distribuição histórica.
   - `main.py`: handler `elif opcao == "107":` (exibe no terminal e abre o HTML no navegador) e hook na `elif opcao == "10":` para recarregar o banco e atualizar automaticamente `analises/ciclo_atrasos_<ultimo>.html` e `analises/ultimo_ciclo_atrasos.html`.
   - `src/ui/menu.py`: adicionado item `107. 🔄 Atrasadas e Ciclos (antes/depois + HTML)`.
   - Validado com `python -m py_compile` e testado em `3854` (fechamento do ciclo `815`), `3855` (início do ciclo `816`), `3857` (ciclo `816` aberto faltando `13`) e simulação de `3858`.
@@ -66,6 +66,8 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
 ## Descobertas e análises (base `3.857` concursos até `17/12/2026`)
 
 - **Integridade do banco:** `3.857` concursos únicos (`1` a `3857`, de `29/09/2003` a `17/12/2026`), `0` buracos na sequência, `0` duplicatas, todas as bolas entre `1` e `25`, `15` distintas por concurso. Isso cobre `0,12%` das `3.268.760` combinações possíveis de 15 dezenas.
+  - **Conferência cruzada com app do usuário (`18/12/2026`):** `0` divergências nas 25 dezenas (atrasos e ocorrências batendo 100% com `data/lotofacil.db` e `opção 1`).
+  - **Calendário atual:** sábado deixou de ter sorteio após o concurso `3813` (`24/10/2026`) — semana oficial agora é **`Seg–Sex + Dom` (`6` sorteios, de segunda a domingo)**, sem sábado.
 - **Atraso (opção `2`) e independência:**
   - `13` estava com atraso `3` em `17/12/2026`.
   - Frequência histórica do `13`: `2.352/3.857` (`60,98%`).

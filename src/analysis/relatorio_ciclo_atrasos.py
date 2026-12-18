@@ -6,6 +6,7 @@ from __future__ import annotations
 import html
 import webbrowser
 from collections import Counter
+from datetime import timedelta
 from pathlib import Path
 
 import pandas as pd
@@ -14,6 +15,7 @@ from colorama import Fore, Style
 NUMEROS = list(range(1, 26))
 TODOS_SET = set(NUMEROS)
 COLS_NUM = [f"n{i:02d}" for i in range(1, 16)]
+DIAS_SEMANA_PT = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"]
 BASE_DIR = Path(__file__).resolve().parents[2]
 DIR_ANALISES = BASE_DIR / "analises"
 ARQ_ULTIMO_HTML = DIR_ANALISES / "ultimo_ciclo_atrasos.html"
@@ -27,6 +29,101 @@ def _ordenar_df(df: pd.DataFrame) -> pd.DataFrame:
 
 def _extrair_sorteios(df_ord: pd.DataFrame) -> list[set[int]]:
     return [set(int(x) for x in row) for row in df_ord[COLS_NUM].values]
+
+
+def _proxima_data_sorteio(dt: pd.Timestamp) -> pd.Timestamp:
+    """Estima a próxima data seguindo o calendário Seg–Sex + Dom (sem sábado)."""
+    dow = dt.weekday()
+    if dow == 4:  # Sexta -> Domingo
+        return dt + timedelta(days=2)
+    return dt + timedelta(days=1)  # Seg–Qui -> próximo dia; Sáb -> Dom; Dom -> Seg
+
+
+def _calcular_semana(
+    df_ord: pd.DataFrame,
+    sorteios: list[set[int]],
+    concursos: list[int],
+    idx_alvo: int,
+    concurso_alvo: int,
+    sorteio_alvo: set[int],
+    simulacao: bool,
+) -> dict | None:
+    """Agrupa os sorteios da semana (Segunda a Domingo, sem sábado) até o concurso alvo."""
+    if "data" not in df_ord.columns or not concursos:
+        return None
+
+    dts = pd.to_datetime(df_ord["data"], dayfirst=True, errors="coerce")
+    if simulacao:
+        dt_ult = dts.iloc[-1]
+        if pd.isna(dt_ult):
+            return None
+        dt_alvo = _proxima_data_sorteio(dt_ult)
+        limite_idx = len(concursos) - 1
+    else:
+        dt_alvo = dts.iloc[idx_alvo]
+        if pd.isna(dt_alvo):
+            return None
+        limite_idx = idx_alvo
+
+    segunda = (dt_alvo - timedelta(days=dt_alvo.weekday())).normalize()
+    domingo = segunda + timedelta(days=6)
+
+    entradas: list[dict] = []
+    contagem = {n: 0 for n in NUMEROS}
+    for i in range(limite_idx + 1):
+        di = dts.iloc[i]
+        if pd.isna(di):
+            continue
+        di_norm = di.normalize()
+        if segunda <= di_norm <= domingo:
+            entradas.append({
+                "concurso": concursos[i],
+                "data": di_norm.strftime("%d/%m"),
+                "dia": DIAS_SEMANA_PT[di_norm.weekday()],
+                "simulado": False,
+                "alvo": (not simulacao and i == idx_alvo),
+            })
+            for n in sorteios[i]:
+                contagem[n] += 1
+
+    if simulacao:
+        dt_norm = dt_alvo.normalize()
+        entradas.append({
+            "concurso": concurso_alvo,
+            "data": dt_norm.strftime("%d/%m"),
+            "dia": DIAS_SEMANA_PT[dt_norm.weekday()],
+            "simulado": True,
+            "alvo": True,
+        })
+        for n in sorteio_alvo:
+            contagem[n] += 1
+
+    total = len(entradas)
+    if total == 0:
+        return None
+
+    max_qtd = max(contagem.values())
+    grupos = []
+    for q in range(max_qtd, -1, -1):
+        dezs = [n for n in NUMEROS if contagem[n] == q]
+        if dezs:
+            grupos.append({"qtd": q, "dezenas": dezs})
+
+    return {
+        "inicio": segunda.strftime("%d/%m/%Y"),
+        "fim": domingo.strftime("%d/%m/%Y"),
+        "inicio_curto": segunda.strftime("%d/%m"),
+        "fim_curto": domingo.strftime("%d/%m"),
+        "encerrada": dt_alvo.weekday() == 6,
+        "total_sorteios": total,
+        "sorteios": entradas,
+        "contagem": contagem,
+        "grupos": grupos,
+        "max_qtd": max_qtd,
+        "mais_sairam": [n for n in NUMEROS if contagem[n] == max_qtd],
+        "nao_sairam": [n for n in NUMEROS if contagem[n] == 0],
+        "esperado": total * 0.6,
+    }
 
 
 def _calcular_historico_ciclos_e_atraso(
@@ -174,6 +271,9 @@ def _calcular_historico_ciclos_e_atraso(
         "ultimos_ciclos": list(reversed(ciclos_tabela[-15:])),
         "total_concursos_base": len(concursos),
         "ultimo_concurso_base": concursos[-1],
+        "semana": _calcular_semana(
+            df_ord, sorteios, concursos, idx_alvo, concurso_alvo, sorteio_alvo, simulacao,
+        ),
     }
 
 
@@ -263,6 +363,23 @@ def exibir_resumo_terminal(d: dict) -> None:
               f"Faltam {len(d['faltam_depois'])}: {_fmt_lista(d['faltam_depois'])}{Style.RESET_ALL}")
         print(f"          Média histórica dos {d['ciclos_fechados_total']} ciclos fechados: {d['media_ciclo']:.2f} concursos")
 
+    sem = d.get("semana")
+    if sem:
+        status_sem = "fechada" if sem["encerrada"] else "em andamento"
+        dias_txt = ", ".join(
+            f"{s['dia']} {s['data']} ({s['concurso']}{'*' if s['simulado'] else ''})"
+            for s in sem["sorteios"]
+        )
+        print(f"\n{Fore.CYAN}  ── SEMANA (Seg {sem['inicio_curto']} → Dom {sem['fim_curto']} · {sem['total_sorteios']} sorteio(s), {status_sem}) ──{Style.RESET_ALL}")
+        print(f"  Sorteios: {dias_txt}  [Seg–Sex + Dom, sem sábado]")
+        print(f"  {Fore.GREEN}🔥 Mais saíram ({sem['max_qtd']}/{sem['total_sorteios']}): "
+              f"{_fmt_lista(sem['mais_sairam'])}{Style.RESET_ALL}")
+        if sem["nao_sairam"]:
+            print(f"  {Fore.RED}❄️  Ainda não saíram (0/{sem['total_sorteios']}): "
+                  f"{_fmt_lista(sem['nao_sairam'])}{Style.RESET_ALL}")
+        else:
+            print(f"  {Fore.LIGHTBLACK_EX}Todas as 25 dezenas já saíram nesta semana.{Style.RESET_ALL}")
+
 
 def _grade_bolas_html(destaques: dict[int, tuple[str, str]]) -> str:
     """Gera grade 5×5 HTML. destaques[n] = (classe_css, badge_texto)."""
@@ -337,6 +454,91 @@ def renderizar_html(d: dict) -> str:
         if not nums:
             return '<span class="vazio">—</span>'
         return "".join(f'<span class="chip {cls}">{n:02d}</span>' for n in nums)
+
+    # Card semanal (Segunda → Domingo, sem sábado)
+    sem = d.get("semana")
+    secao_semana_html = ""
+    if sem:
+        tot_s = sem["total_sorteios"]
+        max_q = sem["max_qtd"]
+        dest_sem: dict[int, tuple[str, str]] = {}
+        for n in NUMEROS:
+            q = sem["contagem"][n]
+            if q == 0:
+                cls_s = "sem-zero"
+            elif q == max_q and max_q >= 2:
+                cls_s = "sem-top"
+            elif q >= tot_s * 0.65:
+                cls_s = "sem-alta"
+            elif q >= tot_s * 0.4:
+                cls_s = "sem-media"
+            else:
+                cls_s = "sem-baixa"
+            dest_sem[n] = (cls_s, f"{q}x")
+
+        pills_dias = "".join(
+            f'<span class="dia-pill{" dia-alvo" if s["alvo"] else ""}">'
+            f'{html.escape(s["dia"])} {html.escape(s["data"])} · {s["concurso"]}{" (sim)" if s["simulado"] else ""}'
+            f'</span>'
+            for s in sem["sorteios"]
+        )
+
+        rows_sem = []
+        for g in sem["grupos"]:
+            q = g["qtd"]
+            pct = q / tot_s * 100
+            if q == 0:
+                chip_cls = "chip-fora"
+            elif q == max_q and max_q >= 2:
+                chip_cls = "chip-saiu"
+            elif q >= tot_s * 0.65:
+                chip_cls = "chip-rep"
+            else:
+                chip_cls = "chip-sort"
+            rows_sem.append(
+                f"<tr>"
+                f'<td style="white-space:nowrap"><strong>{q}/{tot_s}</strong>'
+                f' <span class="sub">({pct:.0f}%)</span></td>'
+                f'<td><div class="chips">{_chips(g["dezenas"], chip_cls)}</div></td>'
+                f"</tr>"
+            )
+
+        badge_sem = (
+            '<span class="status status-ok">SEMANA FECHADA</span>'
+            if sem["encerrada"]
+            else f'<span class="status status-open">EM ANDAMENTO ({tot_s}/6)</span>'
+        )
+        secao_semana_html = f"""
+  <section class="card">
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+      <h2 style="margin:0">📅 Dezenas que mais saíram na semana (Seg {html.escape(sem['inicio_curto'])} → Dom {html.escape(sem['fim_curto'])})</h2>
+      {badge_sem}
+    </div>
+    <div class="sub" style="margin-bottom:8px">Calendário atual: <strong>Seg–Sex + Dom (sem sábado)</strong> · {tot_s} sorteio(s) contabilizado(s):</div>
+    <div class="dias-wrap">{pills_dias}</div>
+    <div class="two-col" style="margin-top:14px;align-items:start">
+      <div>
+        {_grade_bolas_html(dest_sem)}
+        <div class="legenda">
+          <span><i class="leg-dot" style="background:#22c55e"></i>Topo da semana ({max_q}/{tot_s})</span>
+          <span><i class="leg-dot" style="background:#0ea5e9"></i>Acima da média</span>
+          <span><i class="leg-dot" style="background:#475569"></i>Média</span>
+          <span><i class="leg-dot" style="background:#ef4444"></i>0x na semana</span>
+        </div>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>Saídas</th><th>Dezenas</th></tr></thead>
+          <tbody>{''.join(rows_sem)}</tbody>
+        </table>
+        <div class="nota" style="margin-top:12px">
+          <strong>Referência da semana:</strong> em {tot_s} sorteio(s), o esperado ao acaso por dezena é
+          <strong>{sem['esperado']:.1f}x</strong> (60%). Em semanas curtas, é normal algumas dezenas saírem
+          em quase todos os sorteios (ou ficarem em 0x).
+        </div>
+      </div>
+    </div>
+  </section>"""
 
     # Tabela últimos 15 ciclos
     rows_ciclos = []
@@ -518,6 +720,25 @@ def renderizar_html(d: dict) -> str:
   .bola.ausente {{ background: rgba(239, 68, 68, .28); color: #fee2e2; border-color: var(--red); }}
   .bola.ausente-multi {{ background: var(--red); color: #fff; border-color: #fecaca; }}
   .bola.saiu-apagada {{ background: #1e293b; color: #64748b; border-color: #334155; }}
+  .bola.sem-top {{ background: var(--green); color: #052e16; border-color: #bbf7d0; }}
+  .bola.sem-alta {{ background: rgba(14, 165, 233, .45); color: #e0f2fe; border-color: var(--blue); }}
+  .bola.sem-media {{ background: #334155; color: #e2e8f0; border-color: #64748b; }}
+  .bola.sem-baixa {{ background: #1e293b; color: #94a3b8; border-color: #334155; }}
+  .bola.sem-zero {{ background: var(--red-bg); color: #fca5a5; border-color: var(--red); }}
+  .dias-wrap {{ display: flex; flex-wrap: wrap; gap: 6px; }}
+  .dia-pill {{
+    background: var(--card2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: .78rem;
+  }}
+  .dia-pill.dia-alvo {{
+    border-color: var(--blue);
+    color: #bae6fd;
+    font-weight: 700;
+  }}
   .badge {{
     position: absolute;
     bottom: -4px;
@@ -669,7 +890,7 @@ def renderizar_html(d: dict) -> str:
       </table>
     </div>
   </section>
-
+{secao_semana_html}
   <section class="two-col">
     <div class="card">
       <h2>📅 Últimos 15 ciclos</h2>
