@@ -9,7 +9,7 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
 3. **Validação:** após editar arquivos Python, rodar `python -m py_compile <arquivos>` para garantir que não há erro de sintaxe.
 4. **Git:** nunca rodar `git add -A` sem conferir `git status --short` antes. Não incluir arquivos locais modificados/untracked sem confirmação do usuário (ver seção abaixo).
 5. **Rigor estatístico:** ser sempre transparente sobre acaso vs. padrão real (falácia do apostador, correção de múltiplas comparações, teste fora da amostra / `opção 104`).
-6. **Manter este arquivo atualizado:** ao concluir mudanças relevantes (novas opções, remoções, commits ou novas análises importantes), registrar aqui em "Histórico de mudanças" e/ou "Descobertas e análises".
+6. **Manter este arquivo atualizado sempre:** ao concluir mudanças relevantes (novas opções, remoções, commits ou novas análises/descobertas importantes), registrar **automaticamente** aqui em "Histórico de mudanças" e/ou "Descobertas e análises" sem esperar o usuário lembrar.
 
 ---
 
@@ -115,3 +115,15 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
     - `16` ficou abaixo de `60%` nos 5 blocos (`56,7% | 57,2% | 59,4% | 55,1% | 58,1%`).
     - `20` teve pico no meio e voltou para perto da média (`58,8% | 62,0% | 65,4% | 65,5% | 59,9%`).
   - **Últimos `1.000` sorteios:** **`χ² = 20,85`** (abaixo da média esperada de `24,00` — compatível com acaso).
+- **Repetição do sorteio anterior (`9 + 6`) e Ciclos (`3.856` transições até `17/12/2026`):**
+  - **Geral (`3.856` pares seguidos):** média **`8,973` repetidas + `6,027` ausentes** (teórico: `9,000 + 6,000`).
+    - `9+6` exato: **`1.254/3.856` (`32,52%`, teórico `32,15%`)** — cerca de `1 em 3` sorteios (pois `1.050.700/3.268.760 = 32,15%` de todos os jogos possíveis têm `9+6`).
+    - Faixa `8+7`, `9+6`, `10+5`: **`78,94%`** (teórico `78,93%`). Faixa `7+8` a `11+4`: **`96,71%`** (teórico `96,56%`).
+    - Distribuição completa (rep/aus): `5/10: 1 (0,03%)`, `6/9: 52 (1,35%)`, `7/8: 363 (9,41%)`, `8/7: 943 (24,46%)`, `9/6: 1.254 (32,52%)`, `10/5: 847 (21,97%)`, `11/4: 322 (8,35%)`, `12/3: 65 (1,69%)`, `13/2: 8 (0,21%)`, `14/1: 1 (0,03%)`.
+  - **Só no 1º sorteio de um novo ciclo (`815` inícios de ciclo):** comportamento idêntico ao geral — média **`8,983` repetidas + `6,017` ausentes**; `9+6` exato: `277/815` (`33,99%`); faixa `8–10` rep: `633/815` (`77,67%`).
+  - **Ciclos históricos (validado contra print do app do usuário):**
+    - **`815` ciclos fechados**, média **`4,73` concursos/ciclo**, mín **`3`**, máx **`11`**.
+    - Distribuição: `3: 106`, `4: 320`, `5: 225`, `6: 84`, `7: 41`, `8: 22`, `9: 9`, `10: 5`, `11: 3`.
+    - Ciclo **`816`** (atual em `17/12/2026`, início `3855`): no **3º sorteio**, faltando apenas **`13`**.
+    - Fechamento quando faltava `1` dezena (qualquer altura): **`540/926` (`58,32%`)**.
+    - Caso exato de hoje (3º sorteio faltando `1` dezena): fechou no 4º sorteio em **`188/313` (`60,06%`)** e não fechou em `125/313` (`39,94%`).
