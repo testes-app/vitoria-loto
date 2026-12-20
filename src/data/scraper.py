@@ -60,6 +60,8 @@ def atualizar_dados(verbose=True) -> int:
     novos = 0
     for num in range(ultimo + 1, ultimo_disponivel + 1):
         data = buscar_concurso(num)
+        if not data and num == ultimo_disponivel:
+            data = _buscar_ultimo_completo()  # fallback: endpoint sem número
         if data:
             parsed = parse_concurso(data)
             if parsed:
@@ -71,7 +73,10 @@ def atualizar_dados(verbose=True) -> int:
         time.sleep(0.3)  # Respeita rate limit
 
     if novos == 0 and verbose:
-        print(f"  {Fore.YELLOW}✅ Dados já estão atualizados!{Style.RESET_ALL}")
+        if ultimo_disponivel > ultimo:
+            print(f"  {Fore.RED}⚠️ Concurso {ultimo_disponivel} existe na API, mas não foi possível baixar/gravar.{Style.RESET_ALL}")
+        else:
+            print(f"  {Fore.YELLOW}✅ Dados já estão atualizados!{Style.RESET_ALL}")
 
     return novos
 
@@ -83,6 +88,17 @@ def _descobrir_ultimo_concurso() -> int | None:
         if resp.status_code == 200:
             data = resp.json()
             return int(data["numero"])
+    except Exception:
+        pass
+    return None
+
+
+def _buscar_ultimo_completo() -> dict | None:
+    """Fallback: retorna o JSON completo do último concurso (endpoint sem número)."""
+    try:
+        resp = requests.get(API_URL.format(""), headers=HEADERS, timeout=10)
+        if resp.status_code == 200:
+            return resp.json()
     except Exception:
         pass
     return None

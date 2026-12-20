@@ -40,6 +40,12 @@ Arquivo de contexto persistente do projeto `vitoria-loto`. Lido automaticamente 
 
 ## Histórico de mudanças (mais recentes primeiro)
 
+### 2026-12-20
+- **Correção em `src/data/scraper.py` (pushed em `master`):**
+  - Adicionada função `_buscar_ultimo_completo()` como fallback (endpoint sem número) quando `buscar_concurso(num)` falha para `ultimo_disponivel`.
+  - Ajustado o aviso quando `novos == 0` para diferenciar erro de download (`ultimo_disponivel > ultimo`) de banco já atualizado.
+  - Validado com `python -m py_compile src/data/scraper.py`.
+
 ### 2026-12-18
 - **Opção `107` (Atrasadas e Ciclos antes/depois + HTML) e integração automática na opção `10` (pushed em `master`):**
   - `src/analysis/relatorio_ciclo_atrasos.py` (novo módulo): funções `analisar_concurso`, `exibir_resumo_terminal`, `renderizar_html`, `salvar_relatorio_html` e `atualizar_relatorio_ultimo_concurso`. Suporta último concurso (`Enter`), qualquer concurso histórico, ou simulação de 15 dezenas (`'S'`). Mostra placar `repetidas + ausentes`, atrasadas que saíram vs. continuaram de fora (atraso antes → depois), **3 grades 5×5 lado a lado** (`ANTES` × `DEPOIS` × `10 QUE NÃO VIERAM` do concurso atual com atraso para o próximo), selos `aN→0` / `aN→M`, **bloco semanal `Seg → Dom` (calendário Seg–Sex + Dom, sem sábado)** com grade de calor 5×5 e agrupamento por quantidade de saídas na semana, últimos 15 ciclos e distribuição histórica.
