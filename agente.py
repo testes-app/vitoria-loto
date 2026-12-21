@@ -135,11 +135,43 @@ def montar(concursos, jogos, todos):
     for i, j in enumerate(dez, 1):
         print(f"  Jogo {i:02d}: {' '.join(f'{d:02d}' for d in j)}")
     SAIDA.parent.mkdir(exist_ok=True)
-    with open(SAIDA, "w", newline="", encoding="utf-8-sig") as f:
+    with open(SAIDA, "a", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f, delimiter=";")
         for i, j in enumerate(dez, 1):
             w.writerow([prox, i] + j.tolist())
     print(f"Salvo em {SAIDA}")
+
+
+def ver_jogos():
+    if not SAIDA.exists() or SAIDA.stat().st_size < 5:
+        return print("Nenhum jogo salvo ainda.")
+    with open(SAIDA, encoding="utf-8-sig") as f:
+        for linha in csv.reader(f, delimiter=";"):
+            if linha:
+                if linha[1] == "1":
+                    print("\nConcurso", linha[0])
+                print(" ".join(f"{int(d):02d}" for d in linha[2:]))
+
+
+def apagar_jogos():
+    linhas = []
+    if SAIDA.exists():
+        with open(SAIDA, encoding="utf-8-sig") as f:
+            linhas = [l for l in csv.reader(f, delimiter=";") if l]
+    if not linhas:
+        return print("Nenhum jogo salvo.")
+    for c in sorted({l[0] for l in linhas}):
+        print(f"  Concurso {c}: {sum(l[0] == c for l in linhas)} jogos")
+    alvo = input("Concurso para apagar, TUDO, ou Enter para cancelar: ").strip().upper()
+    resto = [] if alvo == "TUDO" else [l for l in linhas if l[0] != alvo]
+    if len(resto) == len(linhas) or input("Confirma? (s/n): ").strip().lower() != "s":
+        return print("Nada apagado.")
+    from datetime import datetime
+    copia = SAIDA.with_name(f"agente_jogos_{datetime.now():%Y%m%d_%H%M%S}.bak.csv")
+    copia.write_bytes(SAIDA.read_bytes())
+    with open(SAIDA, "w", newline="", encoding="utf-8-sig") as f:
+        csv.writer(f, delimiter=";").writerows(resto)
+    print("Apagado. Copia guardada em", copia.name)
 
 
 def main():
@@ -149,7 +181,7 @@ def main():
     todos = None
     while True:
         op = input("\n=== AGENTE SUPERFILTRO ===\n1 Conferir dados\n2 Análise das dezenas\n"
-                   "3 Testar os filtros\n4 Montar 10 jogos\n0 Sair\nOpção: ").strip()
+                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n6 Apagar jogos\n0 Sair\nOpção: ").strip()
         if op == "0":
             break
         if op in ("3", "4") and todos is None:
@@ -160,6 +192,10 @@ def main():
             analisar(concursos, jogos)
         elif op == "3":
             testar(jogos, todos)
+        elif op == "5":
+            ver_jogos()
+        elif op == "6":
+            apagar_jogos()
         elif op == "4":
             montar(concursos, jogos, todos)
 
