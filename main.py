@@ -39,6 +39,8 @@ from src.analysis.turbo import (
 )
 from src.analysis.ia_analista import exibir_analise_ia
 from src.analysis.memoria import registrar_jogo_interativo, conferir_resultado_interativo, exibir_memoria, init_memoria
+from src.analysis.turbo import carregar_preditivo_csv
+from src.analysis.memoria import limpar_memoria
 from src.analysis.aprendizado import exibir_aprendizado
 from src.analysis.carteira import exibir_carteira
 from src.analysis.notificador import configurar_email_interativo, alerta_jogo_do_dia, alerta_saldo_semanal

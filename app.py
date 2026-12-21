@@ -8,6 +8,7 @@ sys.path.append(str(Path(__file__).parent))
 from src.config import BASE_DIR, DB_PATH, JOBS_PATH, STATUS_PATH
 
 # Configuração de Logging Superior
+(BASE_DIR / "logs").mkdir(parents=True, exist_ok=True)
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s [%(levelname)s] %(message)s',

@@ -151,6 +151,8 @@ class AlgoritmoGenetico:
             populacao = nova_pop
 
         # Retorna os n_jogos melhores únicos
+        scores = [_score_jogo(j, probs, historico, ult_sorteio) for j in populacao]
+        idx_ord = np.argsort(scores)[::-1]
         scores_finais = [(populacao[i], scores[i]) for i in idx_ord]
         jogos_unicos = []
         vistos = set()

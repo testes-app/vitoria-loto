@@ -109,6 +109,10 @@ class Trainer:
         Combina probabilidades do ML com as do ranking turbo.
         peso_turbo=0.5 → 50% ML + 50% ranking
         """
+        soma_ml = sum(probs_ml.values()) or 1.0
+        probs_ml = {n: v / soma_ml for n, v in probs_ml.items()}
+        soma_turbo = sum(probs_turbo.values()) or 1.0
+        probs_turbo = {n: v / soma_turbo for n, v in probs_turbo.items()}
         probs_final = {}
         for n in range(1, 26):
             ml_val = probs_ml.get(n, 1/25)
