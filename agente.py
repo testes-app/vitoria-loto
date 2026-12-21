@@ -174,6 +174,20 @@ def apagar_jogos():
     print("Apagado. Copia guardada em", copia.name)
 
 
+def copiar_jogos():
+    linhas = []
+    if SAIDA.exists():
+        with open(SAIDA, encoding="utf-8-sig") as f:
+            linhas = [l for l in csv.reader(f, delimiter=";") if l]
+    if not linhas:
+        return print("Nenhum jogo salvo.")
+    inicio = max((i for i, l in enumerate(linhas) if l[1] == "1"), default=0)
+    texto = "\n".join(" ".join(f"{int(d):02d}" for d in l[2:]) for l in linhas[inicio:])
+    import subprocess
+    subprocess.run("clip", input=texto, text=True, check=True)
+    print(f"{len(linhas) - inicio} jogos do concurso {linhas[inicio][0]} copiados. Cole com Ctrl+V.")
+
+
 def main():
     concursos, jogos = carregar()
     if len(jogos) < 100:
@@ -181,7 +195,7 @@ def main():
     todos = None
     while True:
         op = input("\n=== AGENTE SUPERFILTRO ===\n1 Conferir dados\n2 Análise das dezenas\n"
-                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n6 Apagar jogos\n0 Sair\nOpção: ").strip()
+                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n6 Apagar jogos\n7 Copiar jogos\n0 Sair\nOpção: ").strip()
         if op == "0":
             break
         if op in ("3", "4") and todos is None:
@@ -196,6 +210,8 @@ def main():
             ver_jogos()
         elif op == "6":
             apagar_jogos()
+        elif op == "7":
+            copiar_jogos()
         elif op == "4":
             montar(concursos, jogos, todos)
 
