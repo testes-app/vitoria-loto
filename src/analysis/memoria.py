@@ -49,6 +49,13 @@ def init_memoria():
 def registrar_jogo(dezenas: list, concurso: int = 0,
                     data: str = None, dia_semana: str = None, label: str = "", conn=None) -> int:
     """Registra um jogo apostado. Retorna o ID."""
+    if not concurso:
+        import sqlite3
+        from pathlib import Path
+        _db = sqlite3.connect(Path(__file__).resolve().parents[2] / "data" / "lotofacil.db")
+        concurso = (_db.execute("SELECT MAX(concurso) FROM sorteios").fetchone()[0] or 0) + 1
+        _db.close()
+        print(f"  Sem concurso informado: salvo no {concurso}")
     fechar_ao_sair = False
     if conn is None:
         init_memoria()
