@@ -637,6 +637,10 @@ def main():
             parceiros_grupo(df, nums, top_n=top_n)
             pausar()
 
+        elif opcao == "108":
+            import subprocess
+            subprocess.run([sys.executable, str(Path(__file__).parent / "agente.py")])
+
         elif opcao == "107":
             import re
             from src.analysis.relatorio_ciclo_atrasos import (

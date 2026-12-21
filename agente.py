@@ -1,0 +1,168 @@
+"""Agente Superfiltro da Lotofácil. Rode na raiz do projeto: python agente.py"""
+import csv
+import sqlite3
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+
+RAIZ = Path(__file__).parent
+BANCO = RAIZ / "data" / "lotofacil.db"
+SAIDA = RAIZ / "resultados" / "agente_jogos.csv"
+PRIMOS = [2, 3, 5, 7, 11, 13, 17, 19, 23]
+MOLDURA = [1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 20, 21, 22, 23, 24, 25]
+
+
+def carregar():
+    if not BANCO.exists():
+        raise SystemExit(f"Banco não encontrado: {BANCO}. Atualize os dados no main.py.")
+    cols = ",".join(f"n{i:02d}" for i in range(1, 16))
+    con = sqlite3.connect(BANCO)
+    linhas = con.execute(f"SELECT concurso,{cols} FROM sorteios ORDER BY concurso").fetchall()
+    con.close()
+    concursos = [int(l[0]) for l in linhas]
+    jogos = np.array([sorted(map(int, l[1:])) for l in linhas], dtype=np.int8)
+    return concursos, jogos
+
+
+def inventario(concursos, jogos):
+    faltando = sorted(set(range(concursos[0], concursos[-1] + 1)) - set(concursos))
+    repetidos = len(concursos) - len(set(concursos))
+    ruins = [c for c, j in zip(concursos, jogos)
+             if len(set(j.tolist())) != 15 or j.min() < 1 or j.max() > 25]
+    print(f"\nConcursos: {len(concursos)} ({concursos[0]} a {concursos[-1]})")
+    print(f"Faltando: {len(faltando)} {faltando[:10]}")
+    print(f"Repetidos: {repetidos} | Com dezenas inválidas: {len(ruins)} {ruins[:10]}")
+
+
+def analisar(concursos, jogos):
+    print(f"\nÚltimo concurso {concursos[-1]}: {' '.join(f'{d:02d}' for d in jogos[-1])}")
+    print("\nDezena | total % | últimos 20 | atraso")
+    for d in range(1, 26):
+        saiu = (jogos == d).any(axis=1)
+        atraso = int(np.argmax(saiu[::-1])) if saiu.any() else len(saiu)
+        print(f"  {d:02d}   |  {saiu.mean()*100:5.1f}  |     {int(saiu[-20:].sum()):2d}     |   {atraso}")
+
+
+def medir(j, anterior):
+    """Características de cada jogo (linhas de j, dezenas ordenadas)."""
+    seq = atual = np.ones(len(j), dtype=np.int8)
+    for i in range(1, 15):
+        atual = np.where(j[:, i] == j[:, i - 1] + 1, atual + 1, 1)
+        seq = np.maximum(seq, atual)
+    return {
+        "soma": j.sum(axis=1, dtype=np.int16),
+        "impares": (j % 2).sum(axis=1),
+        "primos": np.isin(j, PRIMOS).sum(axis=1),
+        "moldura": np.isin(j, MOLDURA).sum(axis=1),
+        "repetidas": np.isin(j, anterior).sum(axis=1) if anterior.ndim == 1
+        else (j[:, :, None] == anterior[:, None, :]).any(axis=2).sum(axis=1),
+        "sequencia": seq,
+    }
+
+
+def faixas(jogos):
+    """Faixa de cada filtro: corta os 5% mais baixos e os 5% mais altos do histórico."""
+    m = medir(jogos[1:], jogos[:-1])
+    return {k: (int(np.percentile(v, 5)), int(np.percentile(v, 95))) for k, v in m.items()}
+
+
+def universo():
+    print("Gerando as 3.268.760 combinações (só na primeira vez)...")
+    plano = (d for c in combinations(range(1, 26), 15) for d in c)
+    return np.fromiter(plano, dtype=np.int8).reshape(-1, 15)
+
+
+def passa(m, fx, nome):
+    return (m[nome] >= fx[nome][0]) & (m[nome] <= fx[nome][1])
+
+
+def testar(jogos, todos):
+    """Faixas definidas na 1ª metade do histórico e testadas na 2ª."""
+    meio = len(jogos) // 2
+    fx = faixas(jogos[:meio])
+    real = medir(jogos[meio:], jogos[meio - 1:-1])
+    geral = medir(todos, jogos[-1])
+    # repetidas: a proporção é a mesma para qualquer sorteio anterior
+    print("\nFiltro     | faixa     | sorteios que passam | combinações que passam")
+    for k in fx:
+        a, b = passa(real, fx, k).mean() * 100, passa(geral, fx, k).mean() * 100
+        print(f"{k:10} | {fx[k][0]:3d} a {fx[k][1]:3d} |       {a:5.1f}%        |       {b:5.1f}%")
+    print("\nSe as duas porcentagens são parecidas, o filtro só reduz a lista:")
+    print("ele descarta sorteios reais na mesma proporção que descarta combinações.")
+
+
+def superfiltro(jogos, todos):
+    fx = faixas(jogos)
+    print("\nEnter mantém a faixa sugerida. Para mudar, digite: min max")
+    for k, (lo, hi) in fx.items():
+        r = input(f"  {k} [{lo} a {hi}]: ").split()
+        if len(r) == 2 and all(x.isdigit() for x in r):
+            fx[k] = (int(r[0]), int(r[1]))
+    m = medir(todos, jogos[-1])
+    mascara = np.ones(len(todos), dtype=bool)
+    for k in fx:
+        mascara &= passa(m, fx, k)
+        print(f"  depois de {k:10}: {int(mascara.sum()):>9,}".replace(",", "."))
+    return todos[mascara]
+
+
+def escolher(filtrados, n=10, amostra=5000):
+    """Escolhe jogos bem diferentes entre si."""
+    rng = np.random.default_rng()
+    cand = filtrados[rng.choice(len(filtrados), min(amostra, len(filtrados)), replace=False)]
+    bits = np.zeros((len(cand), 25), dtype=np.int8)
+    np.put_along_axis(bits, cand.astype(int) - 1, 1, axis=1)
+    escolhidos, pior = [0], bits @ bits[0]
+    uso = bits[0].astype(int)
+    while len(escolhidos) < min(n, len(cand)):
+        nota = pior * 100 + bits @ uso  # menos repetição e dezenas equilibradas
+        nota[escolhidos] = 10**9
+        i = int(np.argmin(nota))
+        escolhidos.append(i)
+        pior = np.maximum(pior, bits @ bits[i])
+        uso += bits[i]
+    return cand[escolhidos]
+
+
+def montar(concursos, jogos, todos):
+    filtrados = superfiltro(jogos, todos)
+    if len(filtrados) == 0:
+        return print("Nenhuma combinação passou. Alargue as faixas.")
+    dez = escolher(filtrados)
+    prox = concursos[-1] + 1
+    print(f"\n{len(dez)} jogos para o concurso {prox}:")
+    for i, j in enumerate(dez, 1):
+        print(f"  Jogo {i:02d}: {' '.join(f'{d:02d}' for d in j)}")
+    SAIDA.parent.mkdir(exist_ok=True)
+    with open(SAIDA, "w", newline="", encoding="utf-8-sig") as f:
+        w = csv.writer(f, delimiter=";")
+        for i, j in enumerate(dez, 1):
+            w.writerow([prox, i] + j.tolist())
+    print(f"Salvo em {SAIDA}")
+
+
+def main():
+    concursos, jogos = carregar()
+    if len(jogos) < 100:
+        raise SystemExit("Poucos concursos no banco. Atualize o histórico no main.py.")
+    todos = None
+    while True:
+        op = input("\n=== AGENTE SUPERFILTRO ===\n1 Conferir dados\n2 Análise das dezenas\n"
+                   "3 Testar os filtros\n4 Montar 10 jogos\n0 Sair\nOpção: ").strip()
+        if op == "0":
+            break
+        if op in ("3", "4") and todos is None:
+            todos = universo()
+        if op == "1":
+            inventario(concursos, jogos)
+        elif op == "2":
+            analisar(concursos, jogos)
+        elif op == "3":
+            testar(jogos, todos)
+        elif op == "4":
+            montar(concursos, jogos, todos)
+
+
+if __name__ == "__main__":
+    main()

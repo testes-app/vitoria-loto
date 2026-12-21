@@ -104,6 +104,7 @@ def menu_principal():
   105. 🧪 RANKING DE ATRASO DOS REIS (quem está mais atrasado)
   106. 👥 Parceiros de um grupo (manual ou atrasadas)
   107. 🔄 Atrasadas e Ciclos (antes/depois + HTML)
+  108. Agente Superfiltro (10 jogos)
 
 {Fore.RED}  0.  🚪 Sair{Style.RESET_ALL}
 """)
