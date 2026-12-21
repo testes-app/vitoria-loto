@@ -188,6 +188,27 @@ def copiar_jogos():
     print(f"{len(linhas) - inicio} jogos do concurso {linhas[inicio][0]} copiados. Cole com Ctrl+V.")
 
 
+def historico_jogos(concursos, jogos):
+    linhas = []
+    if SAIDA.exists():
+        with open(SAIDA, encoding="utf-8-sig") as f:
+            linhas = [l for l in csv.reader(f, delimiter=";") if l]
+    if not linhas:
+        return print("Nenhum jogo salvo.")
+    print(f"\nCada jogo contra os concursos {concursos[0]} a {concursos[-1]}")
+    print("Serie/Jogo  |  11 |  12 | 13 | 14 | 15")
+    g = 0
+    for l in linhas:
+        if l[1] == "1":
+            g += 1
+            print(f"--- Grupo {g} ---")
+        pts = np.isin(jogos, [int(d) for d in l[2:]]).sum(axis=1)
+        q = np.bincount(pts, minlength=16)
+        print(f"{l[0]} / {int(l[1]):02d}   | {q[11]:3d} | {q[12]:3d} | {q[13]:2d} | {q[14]:2d} | {q[15]:2d}")
+    n = len(concursos)
+    print(f"Esperado    | {n*0.0877:3.0f} | {n*0.0167:3.0f} | {n*0.00145:2.0f} |  0 |  0   (qualquer jogo de 15)")
+
+
 def main():
     concursos, jogos = carregar()
     if len(jogos) < 100:
@@ -195,7 +216,7 @@ def main():
     todos = None
     while True:
         op = input("\n=== AGENTE SUPERFILTRO ===\n1 Conferir dados\n2 Análise das dezenas\n"
-                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n6 Apagar jogos\n7 Copiar jogos\n0 Sair\nOpção: ").strip()
+                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n6 Apagar jogos\n7 Copiar jogos\n9 Historico desde o concurso 1\n0 Sair\nOpção: ").strip()
         if op == "0":
             break
         if op in ("3", "4") and todos is None:
@@ -212,6 +233,8 @@ def main():
             apagar_jogos()
         elif op == "7":
             copiar_jogos()
+        elif op == "9":
+            historico_jogos(concursos, jogos)
         elif op == "4":
             montar(concursos, jogos, todos)
 
