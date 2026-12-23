@@ -181,7 +181,8 @@ def copiar_jogos():
             linhas = [l for l in csv.reader(f, delimiter=";") if l]
     if not linhas:
         return print("Nenhum jogo salvo.")
-    inicio = max((i for i, l in enumerate(linhas) if l[1] == "1"), default=0)
+    todas = input("Copiar todas as series (Enter) ou so a ultima (U)? ").strip().upper() != "U"
+    inicio = 0 if todas else max((i for i, l in enumerate(linhas) if l[1] == "1"), default=0)
     texto = "\n".join(" ".join(f"{int(d):02d}" for d in l[2:]) for l in linhas[inicio:])
     import subprocess
     subprocess.run("clip", input=texto, text=True, check=True)
@@ -209,6 +210,60 @@ def historico_jogos(concursos, jogos):
     print(f"Esperado    | {n*0.0877:3.0f} | {n*0.0167:3.0f} | {n*0.00145:2.0f} |  0 |  0   (qualquer jogo de 15)")
 
 
+def conferir_jogos():
+    """Confere cada serie de jogos salva contra o concurso para o qual foi feita."""
+    from collections import Counter
+    premio_fixo = {11: 7.0, 12: 14.0, 13: 35.0}  # valores aproximados; 14 e 15 variam
+    cols = ",".join(f"n{i:02d}" for i in range(1, 16))
+    con = sqlite3.connect(Path(__file__).parent / "data" / "lotofacil.db")
+    ultimo = con.execute("SELECT MAX(concurso) FROM sorteios").fetchone()[0]
+    alvo_txt = input(f"Conferir contra qual concurso? Enter = ultimo ({ultimo}), 0 = o de cada serie, ou o numero: ").strip()
+    alvo = ultimo if alvo_txt == "" else (int(alvo_txt) if alvo_txt.isdigit() else ultimo)
+    arq = Path(__file__).parent / "resultados" / "agente_jogos.csv"
+    if not arq.exists():
+        return print("Nenhum jogo salvo ainda.")
+    series, atual = [], []
+    with open(arq, encoding="utf-8-sig") as f:
+        for linha in csv.reader(f, delimiter=";"):
+            if not linha:
+                continue
+            conc, jogo, *dz = map(int, linha)
+            if jogo == 1 and atual:
+                series.append(atual)
+                atual = []
+            atual.append((conc, jogo, set(dz)))
+    if atual:
+        series.append(atual)
+    tot_gasto = tot_premio = 0
+    for n, serie in enumerate(series, 1):
+        feita = serie[0][0]
+        conc = alvo or feita
+        r = con.execute(f"SELECT {cols} FROM sorteios WHERE concurso=?", (conc,)).fetchone()
+        print(f"\n=== Serie {n} - feita para o {feita}, conferida com o {conc} ({len(serie)} jogos) ===")
+        if not r:
+            print("  Concurso ainda nao esta no banco (atualize pela opcao 10 do menu).")
+            continue
+        sorteio = set(map(int, r))
+        print("  Sorteio:", " ".join(f"{d:02d}" for d in sorted(sorteio)))
+        pts = []
+        for _, jogo, dz in serie:
+            p = len(dz & sorteio)
+            pts.append(p)
+            print(f"  Jogo {jogo:02d}: {p:2d} pontos" + ("  <-- premiado" if p >= 11 else ""))
+        gasto = 3.5 * len(serie)
+        premio = sum(premio_fixo.get(p, 0) for p in pts)
+        if conc == feita:
+            tot_gasto += gasto
+            tot_premio += premio
+        else:
+            print("  (so comparacao: esta serie nao vale premio neste concurso)")
+        print(f"  Media {sum(pts)/len(pts):.1f} | {dict(sorted(Counter(pts).items(), reverse=True))}")
+        extra = " (14/15 pontos: ver valor oficial)" if max(pts) >= 14 else ""
+        print(f"  Gasto R$ {gasto:.2f} | premio estimado R$ {premio:.2f}{extra}")
+    print(f"\nTOTAL: gasto R$ {tot_gasto:.2f} | premio estimado R$ {tot_premio:.2f}")
+    con.close()
+
+
 def main():
     concursos, jogos = carregar()
     if len(jogos) < 100:
@@ -216,7 +271,7 @@ def main():
     todos = None
     while True:
         op = input("\n=== AGENTE SUPERFILTRO ===\n1 Conferir dados\n2 Análise das dezenas\n"
-                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n6 Apagar jogos\n7 Copiar jogos\n9 Historico desde o concurso 1\n0 Sair\nOpção: ").strip()
+                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n8 Conferir jogos\n6 Apagar jogos\n7 Copiar jogos\n9 Historico desde o concurso 1\n0 Sair\nOpção: ").strip()
         if op == "0":
             break
         if op in ("3", "4") and todos is None:
@@ -227,6 +282,8 @@ def main():
             analisar(concursos, jogos)
         elif op == "3":
             testar(jogos, todos)
+        elif op == "8":
+            conferir_jogos()
         elif op == "5":
             ver_jogos()
         elif op == "6":
