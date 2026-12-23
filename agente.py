@@ -1,5 +1,6 @@
 """Agente Superfiltro da Lotofácil. Rode na raiz do projeto: python agente.py"""
 import csv
+import shutil
 import sqlite3
 from itertools import combinations
 from pathlib import Path
@@ -44,6 +45,9 @@ def analisar(concursos, jogos):
         print(f"  {d:02d}   |  {saiu.mean()*100:5.1f}  |     {int(saiu[-20:].sum()):2d}     |   {atraso}")
 
 
+CORTE = [5]  # % cortada em cada ponta do historico
+
+
 def medir(j, anterior):
     """Características de cada jogo (linhas de j, dezenas ordenadas)."""
     seq = atual = np.ones(len(j), dtype=np.int8)
@@ -58,13 +62,18 @@ def medir(j, anterior):
         "repetidas": np.isin(j, anterior).sum(axis=1) if anterior.ndim == 1
         else (j[:, :, None] == anterior[:, None, :]).any(axis=2).sum(axis=1),
         "sequencia": seq,
+        "fibonacci": np.isin(j, [1, 2, 3, 5, 8, 13, 21]).sum(axis=1),
+        "multiplos3": (j % 3 == 0).sum(axis=1),
+        "max_linha": np.max([((j - 1) // 5 == k).sum(axis=1) for k in range(5)], axis=0),
+        "max_coluna": np.max([((j - 1) % 5 == k).sum(axis=1) for k in range(5)], axis=0),
+        "buraco": np.diff(j, axis=1).max(axis=1) - 1,
     }
 
 
 def faixas(jogos):
     """Faixa de cada filtro: corta os 5% mais baixos e os 5% mais altos do histórico."""
     m = medir(jogos[1:], jogos[:-1])
-    return {k: (int(np.percentile(v, 5)), int(np.percentile(v, 95))) for k, v in m.items()}
+    return {k: (int(np.percentile(v, CORTE[0])), int(np.percentile(v, 100 - CORTE[0]))) for k, v in m.items()}
 
 
 def universo():
@@ -93,7 +102,10 @@ def testar(jogos, todos):
 
 
 def superfiltro(jogos, todos):
+    nivel = input("\nRigor: 1 leve, 2 medio, 3 forte (Enter = 2): ").strip()
+    CORTE[0] = {"1": 5, "3": 25}.get(nivel, 10)
     fx = faixas(jogos)
+    CORTE[0] = 5
     print("\nEnter mantém a faixa sugerida. Para mudar, digite: min max")
     for k, (lo, hi) in fx.items():
         r = input(f"  {k} [{lo} a {hi}]: ").split()
@@ -318,6 +330,33 @@ def saldo_jogos():
     print("(14 e 15 pontos: some o valor oficial. Valores de 11 a 13 sao aproximados.)")
 
 
+def apagar_serie():
+    """Apaga uma unica serie de jogos, com copia de seguranca."""
+    arq = Path(__file__).parent / "resultados" / "agente_jogos.csv"
+    series = []
+    if arq.exists():
+        with open(arq, encoding="utf-8-sig") as f:
+            for linha in csv.reader(f, delimiter=";"):
+                if not linha:
+                    continue
+                if linha[1] == "1" or not series:
+                    series.append([])
+                series[-1].append(linha)
+    if not series:
+        return print("Nenhum jogo salvo.")
+    for n, serie in enumerate(series, 1):
+        primeiro = " ".join(f"{int(d):02d}" for d in serie[0][2:])
+        print(f"  Serie {n}: concurso {serie[0][0]}, {len(serie)} jogos, comeca com {primeiro}")
+    t = input("Numero da serie para apagar (Enter cancela): ").strip()
+    if not (t.isdigit() and 1 <= int(t) <= len(series)):
+        return print("Nada foi apagado.")
+    shutil.copy(arq, arq.with_suffix(".bak"))
+    del series[int(t) - 1]
+    with open(arq, "w", newline="", encoding="utf-8-sig") as f:
+        csv.writer(f, delimiter=";").writerows(l for s in series for l in s)
+    print(f"Serie {t} apagada. Restam {len(series)}. Copia anterior em {arq.with_suffix('.bak').name}")
+
+
 def main():
     concursos, jogos = carregar()
     if len(jogos) < 100:
@@ -325,7 +364,7 @@ def main():
     todos = None
     while True:
         op = input("\n=== AGENTE SUPERFILTRO ===\n1 Conferir dados\n2 Análise das dezenas\n"
-                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n8 Conferir jogos\n10 Saldo (gasto x premio)\n6 Apagar jogos\n7 Copiar jogos\n9 Historico desde o concurso 1\n0 Sair\nOpção: ").strip()
+                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver / apagar uma serie\n8 Conferir jogos\n10 Saldo (gasto x premio)\n6 Apagar jogos\n7 Copiar jogos\n9 Historico desde o concurso 1\n0 Sair\nOpção: ").strip()
         if op == "0":
             break
         if op in ("3", "4") and todos is None:
@@ -342,6 +381,7 @@ def main():
             saldo_jogos()
         elif op == "5":
             ver_jogos()
+            apagar_serie()
         elif op == "6":
             apagar_jogos()
         elif op == "7":
