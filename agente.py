@@ -264,6 +264,60 @@ def conferir_jogos():
     con.close()
 
 
+def saldo_jogos():
+    """Gasto x premio das series apostadas em um concurso."""
+    premio_fixo = {11: 7.0, 12: 14.0, 13: 35.0}  # valores aproximados; 14 e 15 variam
+    base = Path(__file__).parent
+    arq = base / "resultados" / "agente_jogos.csv"
+    if not arq.exists():
+        return print("Nenhum jogo salvo ainda.")
+    series = []
+    with open(arq, encoding="utf-8-sig") as f:
+        for linha in csv.reader(f, delimiter=";"):
+            if not linha:
+                continue
+            conc, jogo, *dz = map(int, linha)
+            if jogo == 1 or not series:
+                series.append([])
+            series[-1].append((conc, set(dz)))
+    cols = ",".join(f"n{i:02d}" for i in range(1, 16))
+    con = sqlite3.connect(base / "data" / "lotofacil.db")
+    ultimo = con.execute("SELECT MAX(concurso) FROM sorteios").fetchone()[0]
+    t = input(f"Numero do concurso (Enter = ultimo {ultimo}): ").strip()
+    conc = int(t) if t.isdigit() else ultimo
+    r = con.execute(f"SELECT {cols} FROM sorteios WHERE concurso=?", (conc,)).fetchone()
+    con.close()
+    if not r:
+        return print(f"O concurso {t or conc} nao esta no banco.")
+    sorteio = set(map(int, r))
+    print(f"\nConcurso {conc}:", " ".join(f"{d:02d}" for d in sorted(sorteio)))
+    premios = []
+    for n, serie in enumerate(series, 1):
+        pts = [len(dz & sorteio) for _, dz in serie]
+        premios.append(sum(premio_fixo.get(p, 0) for p in pts))
+        print(f"  Serie {n} (feita p/ {serie[0][0]}): melhor {max(pts)} pontos | premio estimado R$ {premios[-1]:.2f}")
+    print("\nO que digitar | Apostado    | Premio      | Saldo")
+    opcoes = [[n] for n in range(1, len(series) + 1)]
+    if len(series) > 1:
+        opcoes.append(list(range(1, len(series) + 1)))
+    for op in opcoes:
+        g = sum(3.5 * len(series[n - 1]) for n in op)
+        p = sum(premios[n - 1] for n in op)
+        print(f"{' '.join(map(str, op)):13} | R$ {g:8.2f} | R$ {p:8.2f} | R$ {p - g:8.2f}")
+    print("Enter         | nao apostou, sem gasto")
+    resp = input("\nQuais SERIES voce apostou nele? (ex: 1 ou 1 2 | Enter = nenhuma): ").replace(",", " ").split()
+    esc = sorted({int(x) for x in resp if x.isdigit() and 1 <= int(x) <= len(series)})
+    if not esc:
+        return print("Nenhuma serie marcada, sem gasto neste concurso.")
+    gasto = sum(3.5 * len(series[n - 1]) for n in esc)
+    premio = sum(premios[n - 1] for n in esc)
+    print(f"\nSeries {esc} no concurso {conc}")
+    print(f"Apostado:        R$ {gasto:.2f}")
+    print(f"Premio estimado: R$ {premio:.2f}")
+    print(f"Saldo estimado:  R$ {premio - gasto:.2f}")
+    print("(14 e 15 pontos: some o valor oficial. Valores de 11 a 13 sao aproximados.)")
+
+
 def main():
     concursos, jogos = carregar()
     if len(jogos) < 100:
@@ -271,7 +325,7 @@ def main():
     todos = None
     while True:
         op = input("\n=== AGENTE SUPERFILTRO ===\n1 Conferir dados\n2 Análise das dezenas\n"
-                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n8 Conferir jogos\n6 Apagar jogos\n7 Copiar jogos\n9 Historico desde o concurso 1\n0 Sair\nOpção: ").strip()
+                   "3 Testar os filtros\n4 Montar 10 jogos\n5 Ver meus jogos\n8 Conferir jogos\n10 Saldo (gasto x premio)\n6 Apagar jogos\n7 Copiar jogos\n9 Historico desde o concurso 1\n0 Sair\nOpção: ").strip()
         if op == "0":
             break
         if op in ("3", "4") and todos is None:
@@ -284,6 +338,8 @@ def main():
             testar(jogos, todos)
         elif op == "8":
             conferir_jogos()
+        elif op == "10":
+            saldo_jogos()
         elif op == "5":
             ver_jogos()
         elif op == "6":
