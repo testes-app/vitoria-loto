@@ -139,6 +139,19 @@ def escolher(filtrados, n=10, amostra=5000):
 
 def montar(concursos, jogos, todos):
     filtrados = superfiltro(jogos, todos)
+    ult = [int(d) for d in jogos[-1]]
+    print(f"\n  Ultimo sorteio ({concursos[-1]}): " + " ".join(f"{d:02d}" for d in ult))
+    print("  Pode fixar ate 6 delas (e/ou outras dezenas).")
+    obrig = input("Dezenas obrigatorias (ex: 01 24, Enter = nenhuma): ").replace(",", " ").split()
+    obrig = list(dict.fromkeys(int(x) for x in obrig if x.isdigit() and 1 <= int(x) <= 25))
+    sobra = [d for d in obrig if d in ult][6:]
+    if sobra:
+        obrig = [d for d in obrig if d not in sobra]
+        print("  Mais de 6 do ultimo sorteio. Ficaram de fora: " + " ".join(f"{d:02d}" for d in sobra))
+    if obrig:
+        filtrados = filtrados[np.isin(filtrados, obrig).sum(axis=1) == len(obrig)]
+        nomes = " ".join(f"{d:02d}" for d in sorted(obrig))
+        print(f"  com {nomes} obrigatorias: {len(filtrados):,}".replace(",", "."))
     if len(filtrados) == 0:
         return print("Nenhuma combinação passou. Alargue as faixas.")
     dez = escolher(filtrados)
