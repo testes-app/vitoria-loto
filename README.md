@@ -34,7 +34,7 @@ Sistema de análise da Lotofácil (menu "LOTOFÁCIL PRO — Super Analyzer"). Co
 ## Estrutura do projeto
 
 | Pasta / arquivo | Conteúdo |
-|---|---|
+| --- | --- |
 | `main.py` | Menu principal do sistema |
 | `app.py` | Aplicação web (templates em `templates/`) **(conferir)** |
 | `auto.py`, `agendador.py` | Execução e agendamento automáticos **(conferir)** |
